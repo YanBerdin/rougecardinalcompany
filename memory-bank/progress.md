@@ -1,6 +1,6 @@
 # Progression du projet
 
-**Dernière mise à jour :** 2026-11-27
+**Dernière mise à jour :** 2026-11-28
 
 Ce fichier synthétise l’état des tâches récentes. Les comptes rendus détaillés conservés avant compaction sont disponibles dans [l’archive complète](archive/progress/2026-08-20-before-compaction.md).
 
@@ -10,7 +10,8 @@ Ce fichier synthétise l’état des tâches récentes. Les comptes rendus déta
 
 - **Statut :** terminé (2026-11-27).
 - **Fait :** 10 avis modérés corrigés (Next.js 16.4.6, overrides `glob` / `minimatch`) ; audit propre, type-check, lint et 164 tests réussis. Configuration MCP déplacée dans `.mcp.json`, URL GitHub MCP corrigée.
-- **Reste à faire :** valider la CI et un `next build` ; vérifier la reconnexion du serveur `github` MCP.
+- **CI :** workflow E2E épinglé sur `ubuntu-24.04` ; 7 checks verts sur `develop`, mergé sur `master`.
+- **Reste à faire :** un `next build` local ; vérifier la reconnexion du serveur `github` MCP.
 
 ### TASK111 — Incident 504 production
 

@@ -1,6 +1,6 @@
 # Contexte actif
 
-**Dernière mise à jour :** 2026-11-27
+**Dernière mise à jour :** 2026-11-28
 
 Ce fichier est un tableau de bord opérationnel. L’historique détaillé est conservé dans [l’archive complète](archive/active-context/2026-08-20-before-compaction.md).
 
@@ -8,9 +8,10 @@ Ce fichier est un tableau de bord opérationnel. L’historique détaillé est c
 
 ### SEC-2026-11-27 — Audit npm et configuration MCP
 
-- **Statut :** terminé, à valider en CI après push.
+- **Statut :** terminé ; CI verte sur `develop` (7 checks), mergé sur `master` le 2026-11-28.
 - **Audit :** `pnpm audit` passé de 10 avis modérés (7 Next.js, 1 glob, 2 minimatch) à 0. Next.js et eslint-config-next 16.4.6 ; overrides `glob >=14.0.2` et `minimatch >=11.0.1` (l'ancienne entrée `minimatch >=10.2.3` dupliquée et supprimée).
 - **MCP :** configuration déplacée de `.vscode/mcp.json` vers `.mcp.json` (racine, secrets via `${env:…}`). URL du serveur `github` corrigée en `https://api.individual.githubcopilot.com/mcp/` (erreur « Protected resource does not match expected »). Reconnexion à vérifier au redémarrage de la session.
+- **CI E2E :** job épinglé sur `ubuntu-24.04` (Playwright 1.57 ne supporte pas Ubuntu 26.04, derrière `ubuntu-latest`). Les autres workflows `ubuntu-latest` (unit-tests, deploy, check-role-invariant, invitation-email-test, copilot-setup-steps, monitor-detect-revoke, detect-revoke-warn, reorder-sql-tests) restent à épingler si besoin.
 - **Vérifié :** type-check, lint (0 erreur), 164 tests unitaires. `next build` non relancé.
 
 ### TASK111 — 504 production (pool PostgREST bloqué)
