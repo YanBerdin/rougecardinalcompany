@@ -5,7 +5,7 @@
 Versions et dépendances clés observées dans le dépôt:
 
 - Node.js: 24.x LTS (`.nvmrc`, `engines.node`, CI GitHub Actions) — `@types/node` ^24
-- Next.js: **16.4.3** (App Router, Turbopack default, correctifs de sécurité du 2026-10-25 et correctif upstream Sharp/nft #94845)
+- Next.js: **16.4.6** (App Router, Turbopack default, correctifs de sécurité du 2026-10-25 et correctif upstream Sharp/nft #94845)
 - TypeScript: ^5
 - Tailwind CSS: ^3.4.x
 - Supabase: client/server integration via `@supabase/ssr` and `@supabase/supabase-js` patterns
@@ -29,6 +29,7 @@ Structure principale:
 | Date | Changement | Impact |
 | ------ | ------------ | -------- |
 | 2026-10-25 | Correctif régression Zod 4.6 | `SpectacleDbSchema.search_vector` en `.optional()` (pages détail spectacle en 404 en production) ; `HeroSlideUpdateSchema` remplace `HeroSlideInputSchema.partial()` qui levait une exception |
+| 2026-11-27 | Audit : 10 avis modérés corrigés | Next.js et eslint-config-next 16.4.6, overrides `glob >=14.0.2` et `minimatch >=11.0.1` ; audit propre, 164 tests réussis ; MCP déplacé vers `.mcp.json` |
 | 2026-10-25 | Remédiation de 44 avis `pnpm audit` (4 critiques) | Next.js et eslint-config-next 16.4.3, `@sentry/nextjs` 10.76.2, Sharp 0.35.5, Zod 4.6.7, Vite 8.3.5, Vitest 4.1.12, overrides transitifs relevés ; audit propre, type-check et 159 tests unitaires réussis ; warning peer `@opentelemetry/api` 1.10.0 non bloquant |
 | 2026-09-21 | Remédiation Dependabot Next.js, Sharp et baseline-browser-mapping | Next.js et eslint-config-next 16.3.3, Sharp 0.35.4, baseline-browser-mapping 2.11.20 ; audit propre, type-check et 159 tests unitaires réussis ; compilation réussie mais hook Sentry post-compilation bloqué localement |
 | 2026-08-05 | Correction du parsing CSS Turbopack | Suppression de la directive Tailwind v4 `@custom-variant` incompatible avec Tailwind CSS 3.4/PostCSS v3 ; `darkMode: ["class"]` reste actif |
@@ -100,7 +101,7 @@ Outils et commandes utiles:
 
 ### Frontend
 
-- **Framework**: Next.js **16.4.3** (App Router, Turbopack default) — remédiation sécurité du 2026-10-25, migration upstream Sharp/nft toujours en validation
+- **Framework**: Next.js **16.4.6** (App Router, Turbopack default) — remédiation sécurité du 2026-10-25, migration upstream Sharp/nft toujours en validation
 - **Langage**: TypeScript
 - **UI Framework**:
   - Tailwind CSS pour le styling

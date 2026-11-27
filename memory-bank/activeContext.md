@@ -1,10 +1,17 @@
 # Contexte actif
 
-**Dernière mise à jour :** 2026-11-09
+**Dernière mise à jour :** 2026-11-27
 
 Ce fichier est un tableau de bord opérationnel. L’historique détaillé est conservé dans [l’archive complète](archive/active-context/2026-08-20-before-compaction.md).
 
 ## Incident récent
+
+### SEC-2026-11-27 — Audit npm et configuration MCP
+
+- **Statut :** terminé, à valider en CI après push.
+- **Audit :** `pnpm audit` passé de 10 avis modérés (7 Next.js, 1 glob, 2 minimatch) à 0. Next.js et eslint-config-next 16.4.6 ; overrides `glob >=14.0.2` et `minimatch >=11.0.1` (l'ancienne entrée `minimatch >=10.2.3` dupliquée et supprimée).
+- **MCP :** configuration déplacée de `.vscode/mcp.json` vers `.mcp.json` (racine, secrets via `${env:…}`). URL du serveur `github` corrigée en `https://api.individual.githubcopilot.com/mcp/` (erreur « Protected resource does not match expected »). Reconnexion à vérifier au redémarrage de la session.
+- **Vérifié :** type-check, lint (0 erreur), 164 tests unitaires. `next build` non relancé.
 
 ### TASK111 — 504 production (pool PostgREST bloqué)
 
@@ -32,7 +39,7 @@ Ce fichier est un tableau de bord opérationnel. L’historique détaillé est c
 ### TASK200 — Sharp / nft
 
 - **Statut :** en cours.
-- **Objectif :** valider en production Next.js 16.4.3, Sharp 0.35.5 et `@sentry/nextjs` 10.76.2 après la remédiation du 2026-10-25 (44 avis, dont 4 critiques).
+- **Objectif :** valider en production Next.js 16.4.6 (16.4.3 lors de la remédiation), Sharp 0.35.5 et `@sentry/nextjs` 10.76.2 après la remédiation du 2026-10-25 (44 avis, dont 4 critiques).
 - **Déjà validé :** audit sans vulnérabilité connue, type-check, 159 tests unitaires et build Next.js 16.4.3 (traces `.nft.json` avec `libvips-cpp.so.8.18.7` et `sharp-linux-x64-0.35.5.node`).
 - **Prochaine action :** diagnostiquer le hook Sentry post-compilation, puis tester Sharp après cold start Vercel et valider les parcours upload, thumbnail et régénération.
 - **Référence :** [TASK200](./tasks/TASK200-migration-correctif-upstream-sharp-nft.md)
