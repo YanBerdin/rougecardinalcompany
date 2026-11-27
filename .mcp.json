@@ -1,0 +1,105 @@
+{
+	"mcpServers": {
+		"github": {
+			"type": "http",
+			"url": "https://api.githubcopilot.com/mcp/",
+			"tools": [
+				"*"
+			]
+		},
+		"chrome-devtools": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"chrome-devtools-mcp@latest",
+				"--executablePath",
+				"/home/yandev/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome",
+				"--headless",
+				"--isolated"
+			],
+			"tools": [
+				"*"
+			]
+		},
+		"context7": {
+			"type": "http",
+			"url": "https://mcp.context7.com/mcp",
+			"tools": [
+				"*"
+			],
+			"headers": {
+				"CONTEXT7_API_KEY": "${env:CONTEXT7_API_KEY}"
+			}
+		},
+		"firecrawl-mcp": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"firecrawl-mcp"
+			],
+			"tools": [
+				"*"
+			],
+			"env": {
+				"FIRECRAWL_API_KEY": "${env:FIRECRAWL_API_KEY}"
+			}
+		},
+		"next-devtools": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"-y",
+				"next-devtools-mcp@latest"
+			],
+			"tools": [
+				"*"
+			]
+		},
+		"playwright": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"@playwright/mcp@latest",
+				"--browser",
+				"chromium"
+			],
+			"tools": [
+				"*"
+			]
+		},
+		"shadcn": {
+			"type": "stdio",
+			"command": "npx",
+			"args": [
+				"shadcn@latest",
+				"mcp"
+			],
+			"tools": [
+				"*"
+			]
+		},
+		"supabase": {
+			"type": "http",
+			"url": "https://mcp.supabase.com/mcp",
+			"tools": [
+				"*"
+			],
+			"headers": {
+				"Authorization": "Bearer ${env:SUPABASE_ACCESS_TOKEN}",
+				"Content-Type": "application/json"
+			}
+		},
+		"supabase-rcc-client": {
+			"type": "http",
+			"url": "https://mcp.supabase.com/mcp?project_ref=hjmwctzqljfszuwkaadd&features=docs%2Caccount%2Cdatabase%2Cdebugging%2Cdevelopment%2Cfunctions%2Cbranching",
+			"tools": [
+				"*"
+			],
+			"headers": {
+				"Authorization": "Bearer ${env:SUPABASE_ACCESS_TOKEN}",
+				"Content-Type": "application/json"
+			}
+		}
+	}
+}
