@@ -1,6 +1,6 @@
 {
     // Use the TypeScript version installed in the workspace
-    "typescript.tsdk": "node_modules/typescript/lib",
+    "js/ts.tsdk.path": "node_modules/typescript/lib",
     "files.watcherExclude": {
         "**/doc-perso/**": true
     },
