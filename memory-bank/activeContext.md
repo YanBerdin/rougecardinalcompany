@@ -6,6 +6,15 @@ Ce fichier est un tableau de bord opérationnel. L’historique détaillé est c
 
 ## Incident récent
 
+### TASK112 — Webhook Resend non authentifié (2026-11-28)
+
+- **Statut :** terminé ; testé avec un vrai événement `email.delivered` (200).
+- **Cause :** alerte CodeQL `js/tainted-format-string` sur les logs, puis faille découverte : `/api/webhooks/resend` ne vérifiait pas la signature, n'importe qui pouvait désabonner une adresse de `abonnes_newsletter`.
+- **Correctif :** logs en `%s` ; vérification Svix maison (`lib/email/verify-resend-webhook.ts`, `node:crypto`, tolérance 5 min) ; schéma Zod strict (`to` tableau, `email_id`, `bounce.type === "Permanent"`) ; nouvelle variable `RESEND_WEBHOOK_SECRET` (route en 500 si absente).
+- **Reste à faire :** ajouter `RESEND_WEBHOOK_SECRET` sur Vercel ; tester `bounced@resend.dev` et `complained@resend.dev` ; faire tourner les secrets du `.env` partagés dans la conversation.
+- **Divers :** `.vscode/settings.json` passe de `typescript.tsdk` à `js/ts.tsdk.path`.
+- **Référence :** [TASK112](./tasks/TASK112-resend-webhook-signature.md)
+
 ### SEC-2026-11-27 — Audit npm et configuration MCP
 
 - **Statut :** terminé ; CI verte sur `develop` (7 checks), mergé sur `master` le 2026-11-28.

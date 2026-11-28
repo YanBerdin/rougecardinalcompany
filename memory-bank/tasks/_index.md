@@ -2,6 +2,8 @@
 
 ## Completed
 
+- `TASK112` Webhook Resend : CodeQL format string + signature Svix — **COMPLÈTE ✅ 2026-11-28** — la route `/api/webhooks/resend` n'authentifiait pas l'expéditeur (désabonnement arbitraire possible). Vérification Svix via `node:crypto`, schéma Zod strict aligné sur le vrai payload, `RESEND_WEBHOOK_SECRET`. Événement réel validé (200). Voir `memory-bank/tasks/TASK112-resend-webhook-signature.md`
+
 - `TASK111` Incident 504 production (pool PostgREST bloqué) — **COMPLÈTE ✅ 2026-11-04** — `PGRST003` puis `PGRST002` côté Supabase, Postgres sain ; résolu par `Restart project`. Ajout d'un timeout 5 s sur les requêtes `/rest/v1/` dans `supabase/server.ts` pour rendre les fallbacks au lieu d'un 504. Voir `memory-bank/tasks/TASK111-incident-504-postgrest-pool.md`
 
 - `TASK106` Remédiation CodeQL #28 XSS client-side invitation — **CORRECTIF LOCAL COMPLET ✅ 2026-08-03** — suppression de `window.location.href` alimenté par query string ; formulaire POST vers une Server Action qui revalide l'URL Supabase et `redirect_to` avant `redirect()`. Tests URL 5/5, type-check, diagnostics et diff check verts. Réanalyse CodeQL attendue après push sur `master`. Voir `memory-bank/tasks/tasks-completed/TASK106-codeql-client-side-xss-invitation.md`
