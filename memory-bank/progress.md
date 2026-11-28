@@ -6,6 +6,13 @@ Ce fichier synthétise l’état des tâches récentes. Les comptes rendus déta
 
 ## Terminées récemment
 
+### TASK112 — Webhook Resend : signature Svix
+
+- **Statut :** terminé (2026-11-28).
+- **Fait :** correctif CodeQL format string ; vérification de signature Svix ; schéma Zod strict aligné sur le vrai payload Resend ; `RESEND_WEBHOOK_SECRET` dans T3 Env. Test local 4/4 et événement réel `email.delivered` reçu en 200.
+- **Reste à faire :** variable sur Vercel ; tests bounce / complaint ; rotation des secrets exposés.
+- **Détails :** [TASK112](tasks/TASK112-resend-webhook-signature.md)
+
 ### SEC-2026-11-27 — Audit npm et configuration MCP
 
 - **Statut :** terminé (2026-11-27).
