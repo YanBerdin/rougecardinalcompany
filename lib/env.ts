@@ -16,6 +16,7 @@ export const env = createEnv({
     // 📧 EMAIL CONFIGURATION (Resend - Required)
     // ============================================================================
     RESEND_API_KEY: z.string().min(1),
+    RESEND_WEBHOOK_SECRET: z.string().startsWith("whsec_").optional(),
     EMAIL_FROM: z.string().email(),
     EMAIL_CONTACT: z.string().email(),
 
@@ -85,6 +86,7 @@ export const env = createEnv({
     // Server-only variables
     SUPABASE_SECRET_KEY: process.env.SUPABASE_SECRET_KEY,
     RESEND_API_KEY: process.env.RESEND_API_KEY,
+    RESEND_WEBHOOK_SECRET: process.env.RESEND_WEBHOOK_SECRET,
     EMAIL_FROM: process.env.EMAIL_FROM,
     EMAIL_CONTACT: process.env.EMAIL_CONTACT,
     EMAIL_DEV_REDIRECT: process.env.EMAIL_DEV_REDIRECT,
