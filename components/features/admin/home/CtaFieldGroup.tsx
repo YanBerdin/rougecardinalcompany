@@ -1,6 +1,6 @@
 "use client";
 
-import type { UseFormReturn } from "react-hook-form";
+import { useWatch, type UseFormReturn } from "react-hook-form";
 import type { HeroSlideFormValues } from "@/lib/schemas/home-content";
 import {
     FormField,
@@ -57,7 +57,7 @@ interface CtaFieldGroupProps {
 
 export function CtaFieldGroup({ form, ctaType }: CtaFieldGroupProps) {
     const config = CTA_CONFIGS[ctaType];
-    const isCtaEnabled = form.watch(config.enabledFieldName);
+    const isCtaEnabled = useWatch({ control: form.control, name: config.enabledFieldName });
 
     return (
         <div className="rounded-lg border p-3 sm:p-4 space-y-3 sm:space-y-4">

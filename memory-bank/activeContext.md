@@ -1,10 +1,17 @@
 # Contexte actif
 
-**Dernière mise à jour :** 2026-11-28
+**Dernière mise à jour :** 2026-11-30
 
 Ce fichier est un tableau de bord opérationnel. L’historique détaillé est conservé dans [l’archive complète](archive/active-context/2026-08-20-before-compaction.md).
 
 ## Incident récent
+
+### TASK113 — Avertissements React Compiler (2026-11-30)
+
+- **Statut :** terminé ; lint à 0 pour `set-state-in-effect`, `incompatible-library` et `exhaustive-deps`. Restent `no-console` (154) et `no-location-assign` (2), hors périmètre.
+- **Fait :** `useWatch` à la place de `form.watch()` ; nouveaux hooks `useSyncedState` et `useMediaQuery` ; corrections au cas par cas (MediaLibraryPicker, dialogs média, carousel, gallery/photo managers). Scripts `test:spectacles:crud` et `test:spectacles:dal` (préload `scripts/lib/next-runtime-stubs.ts`).
+- **Vérifié :** `tsc`, lint, Vitest 164 tests. **Reste :** test manuel navigateur de MediaLibraryPicker et du carousel.
+- **Référence :** [TASK113](./tasks/TASK113-react-compiler-lint-cleanup.md)
 
 ### TASK112 — Webhook Resend non authentifié (2026-11-28)
 
@@ -79,6 +86,7 @@ Ce fichier est un tableau de bord opérationnel. L’historique détaillé est c
 - Aucun `as any` : corriger le type source (ex. type de retour du DAL aligné sur le schéma Zod) ; si un générique est effacé par un contexte React, utiliser `as unknown as X` avec un commentaire d'une ligne.
 - Zod ≥ 4.6 : ne jamais appeler `.partial()` / `.pick()` / `.omit()` sur un schéma contenant `.refine()` (exception runtime) ; garder un `z.object` de base et réappliquer les refines (modèle : `HeroSlideUpdateSchema`). Toute clé `z.unknown()` / `z.any()` pouvant manquer doit être `.optional()`. Après une montée de Zod, relancer les E2E admin de mise à jour avant de merger.
 - Ne jamais journaliser l'en-tête `cookie` / `authorization`, un JWT, un refresh token ou des claims complets, quel que soit le niveau `console.*`. `no-console` est bloquant sur `proxy.ts`, `supabase/*.ts` et `lib/auth/**` ; Sentry nettoie en-têtes et breadcrumbs via `lib/sentry/scrub-sensitive.ts`.
+- React Compiler : jamais de `setState` synchrone dans un `useEffect` ni de `form.watch("x")`. Utiliser `useSyncedState`, une dérivation au rendu ou `useWatch` (table des patterns dans `systemPatterns.md`).
 - Le rôle `user` n'a aucun accès au backoffice (pas de rôle « lecture seule »). JWT signés en ES256 : `getClaims()` vérifie localement.
 
 ## Références rapides

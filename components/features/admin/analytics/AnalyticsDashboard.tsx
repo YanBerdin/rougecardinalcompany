@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useTransition } from "react";
+import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { BarChart3, Users, Eye, Activity } from "lucide-react";
@@ -21,38 +21,14 @@ import type { AnalyticsDashboardProps } from "./types";
  * Main dashboard UI with filters, metrics, charts, and tables
  */
 export function AnalyticsDashboard({
-    initialPageviewsSeries,
-    initialTopPages,
-    initialMetrics,
-    initialAdminActivity,
-    initialSentryErrors,
+    initialPageviewsSeries: pageviewsSeries,
+    initialTopPages: topPages,
+    initialMetrics: metrics,
+    initialAdminActivity: adminActivity,
+    initialSentryErrors: sentryErrors,
 }: AnalyticsDashboardProps) {
     const router = useRouter();
     const [isRefreshing, startRefreshTransition] = useTransition();
-
-    // Local state synchronized with props
-    const [pageviewsSeries, setPageviewsSeries] = useState(initialPageviewsSeries);
-    const [topPages, setTopPages] = useState(initialTopPages);
-    const [metrics, setMetrics] = useState(initialMetrics);
-    const [adminActivity, setAdminActivity] = useState(initialAdminActivity);
-    const [sentryErrors, setSentryErrors] = useState(initialSentryErrors);
-
-    // Sync state when props change (after router.refresh())
-    useEffect(() => {
-        setPageviewsSeries(initialPageviewsSeries);
-        setTopPages(initialTopPages);
-        setMetrics(initialMetrics);
-        setAdminActivity(initialAdminActivity);
-        setSentryErrors(initialSentryErrors);
-    }, [
-        initialPageviewsSeries,
-        initialTopPages,
-        initialMetrics,
-        initialAdminActivity,
-        initialSentryErrors,
-    ]
-    );
-
 
     // Handle date range change
     const handleDateRangeChange = (_startDate: Date, _endDate: Date) => {

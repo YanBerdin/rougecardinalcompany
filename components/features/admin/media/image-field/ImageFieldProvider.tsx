@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef, useMemo } from "react";
 import type { FieldValues, Path, PathValue } from "react-hook-form";
-import { UseFormReturn } from "react-hook-form";
+import { UseFormReturn, useWatch } from "react-hook-form";
 import {
     FormField,
     FormItem,
@@ -59,8 +59,12 @@ export function ImageFieldProvider<TForm extends FieldValues>({
     const imageUrlRef = useRef<string | undefined>(undefined);
     const onValidationChangeRef = useRef(onValidationChange);
 
-    const imageUrl = form.watch(imageUrlField) as string | undefined;
-    const altText = altTextField ? (form.watch(altTextField) as string | undefined) : undefined;
+    const [watchedImageUrl, watchedAltText] = useWatch({
+        control: form.control,
+        name: [imageUrlField, altTextField ?? imageUrlField],
+    });
+    const imageUrl = watchedImageUrl as string | undefined;
+    const altText = altTextField ? (watchedAltText as string | undefined) : undefined;
     const imageError = form.getFieldState(imageUrlField, form.formState).error;
 
     // Keep refs in sync on every render

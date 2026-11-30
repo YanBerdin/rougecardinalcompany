@@ -9,18 +9,19 @@ tools:
 - edit
 - search
 - web
+- 'github/*'
 - 'chrome-devtools/*'
 - 'context7/*'
-- 'gemini-design-mcp/*'
-- 'github/*'
+- 'firecrawl-mcp/*'
 - 'next-devtools/*'
-- 'sentry/*'
+- 'playwright/*'
 - 'shadcn/*'
-- 'stitch/*'
 - 'supabase/*'
-- browser
 - 'supabase-rcc-client/*'
+- browser
+- 'gitkraken/*'
 - todo
+user-invocable: true
 ---
 
 # Supabase Expert Agent

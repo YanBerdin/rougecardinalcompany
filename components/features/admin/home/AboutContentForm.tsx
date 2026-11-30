@@ -1,6 +1,6 @@
 "use client";
 
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -71,9 +71,10 @@ export function AboutContentForm({ content }: AboutContentFormProps) {
         }
     };
 
-    const watchIntro1 = form.watch("intro1") ?? "";
-    const watchIntro2 = form.watch("intro2") ?? "";
-    const watchMissionText = form.watch("mission_text") ?? "";
+    const [watchIntro1 = "", watchIntro2 = "", watchMissionText = ""] = useWatch({
+        control: form.control,
+        name: ["intro1", "intro2", "mission_text"],
+    });
 
     return (
         <>

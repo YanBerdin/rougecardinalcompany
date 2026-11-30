@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -17,17 +17,13 @@ import { Badge } from "@/components/ui/badge"; import {
 } from "@/components/ui/dialog"; import { Plus, Pencil, Trash2, Eye, Send } from "lucide-react";
 import { deletePressReleaseAction, publishPressReleaseAction, unpublishPressReleaseAction } from "@/app/(admin)/admin/presse/press-releases-actions";
 import type { PressReleasesViewProps } from "./types";
+import { useSyncedState } from "@/lib/hooks/use-synced-state";
 
 export function PressReleasesView({ initialReleases }: PressReleasesViewProps) {
     const router = useRouter();
-    const [releases, setReleases] = useState(initialReleases);
+    const [releases, setReleases] = useSyncedState(initialReleases);
     const [deleteCandidate, setDeleteCandidate] = useState<string | null>(null);
     const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
-
-    // ✅ CRITICAL: Sync local state when props change (after router.refresh())
-    useEffect(() => {
-        setReleases(initialReleases);
-    }, [initialReleases]);
 
     const requestDelete = useCallback((id: string) => {
         setDeleteCandidate(id);

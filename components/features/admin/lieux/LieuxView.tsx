@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect, useMemo } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -20,6 +20,7 @@ import type { LieuClientDTO } from "@/lib/schemas/admin-lieux";
 import { LieuxTable } from "./LieuxTable";
 import { sortLieux, getNextSortState } from "@/lib/tables/lieu-table-helpers";
 import type { LieuSortField, LieuSortState } from "@/lib/tables/lieu-table-helpers";
+import { useSyncedState } from "@/lib/hooks/use-synced-state";
 
 interface LieuxViewProps {
     initialLieux: LieuClientDTO[];
@@ -27,14 +28,9 @@ interface LieuxViewProps {
 
 export function LieuxView({ initialLieux }: LieuxViewProps) {
     const router = useRouter();
-    const [lieux, setLieux] = useState(initialLieux);
+    const [lieux, setLieux] = useSyncedState(initialLieux);
     const [sortState, setSortState] = useState<LieuSortState | null>(null);
     const [deleteTarget, setDeleteTarget] = useState<number | null>(null);
-
-    // ✅ CRITIQUE : Sync local state when props change (after router.refresh())
-    useEffect(() => {
-        setLieux(initialLieux);
-    }, [initialLieux]);
 
     // Sort lieux based on current sort state
     const sortedLieux = useMemo(() => {

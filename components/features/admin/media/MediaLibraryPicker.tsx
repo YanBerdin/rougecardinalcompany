@@ -32,13 +32,12 @@ export function MediaLibraryPicker({
 }: MediaLibraryPickerProps) {
     const [query, setQuery] = useState("");
     const [items, setItems] = useState<MediaSearchItem[]>([]);
-    const [loading, setLoading] = useState(false);
+    const [loading, setLoading] = useState(open);
     const [selectedItem, setSelectedItem] = useState<MediaSearchItem | null>(null);
     const [pagination, setPagination] = useState<PaginationInfo | null>(null);
     const [currentPage, setCurrentPage] = useState(1);
 
     const fetchMedia = useCallback(async (searchQuery: string, page: number) => {
-        setLoading(true);
         try {
             const params = new URLSearchParams({
                 q: searchQuery,
@@ -69,30 +68,34 @@ export function MediaLibraryPicker({
         }
     }, []);
 
-    // Load initial media when dialog opens
-    useEffect(() => {
+    const [wasOpen, setWasOpen] = useState(open);
+
+    if (open !== wasOpen) {
+        setWasOpen(open);
         if (open) {
-            fetchMedia("", 1);
+            setLoading(true);
             setSelectedItem(null);
             setQuery("");
             setCurrentPage(1);
         }
-    }, [open, fetchMedia]);
+    }
 
-    // Debounced search
+    // Debounced search (immediate on open or when the query is cleared)
     useEffect(() => {
         if (!open) return;
 
         const timer = setTimeout(() => {
             setCurrentPage(1);
+            setLoading(true);
             fetchMedia(query, 1);
-        }, SEARCH_DEBOUNCE_MS);
+        }, query ? SEARCH_DEBOUNCE_MS : 0);
 
         return () => clearTimeout(timer);
     }, [query, open, fetchMedia]);
 
     const handlePageChange = (newPage: number) => {
         setCurrentPage(newPage);
+        setLoading(true);
         fetchMedia(query, newPage);
     };
 

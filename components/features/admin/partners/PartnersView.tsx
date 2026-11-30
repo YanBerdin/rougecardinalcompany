@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -37,17 +37,13 @@ import {
 } from "@/app/(admin)/admin/partners/actions";
 import { SortablePartnerCard } from "./SortablePartnerCard";
 import type { PartnersViewProps } from "./types";
+import { useSyncedState } from "@/lib/hooks/use-synced-state";
 
 export function PartnersView({ initialPartners }: PartnersViewProps) {
     const router = useRouter();
-    const [partners, setPartners] = useState(initialPartners);
+    const [partners, setPartners] = useSyncedState(initialPartners);
     const [deleteCandidate, setDeleteCandidate] = useState<number | null>(null);
     const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
-
-    // Sync local state with server props
-    useEffect(() => {
-        setPartners(initialPartners);
-    }, [initialPartners]);
 
     const sensors = useSensors(
         useSensor(PointerSensor),
@@ -88,7 +84,7 @@ export function PartnersView({ initialPartners }: PartnersViewProps) {
             toast.success("Ordre mis à jour");
             router.refresh();
         },
-        [partners, router]
+        [partners, router, setPartners]
     );
 
     const requestDelete = useCallback((id: number) => {

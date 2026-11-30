@@ -2,7 +2,7 @@
 	"mcpServers": {
 		"github": {
 			"type": "http",
-			"url": "https://api.individual.githubcopilot.com/mcp/",
+			"url": "https://api.githubcopilot.com/mcp/",
 			"tools": [
 				"*"
 			]

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -28,16 +28,13 @@ import { deleteArticleAction } from "@/app/(admin)/admin/presse/press-articles-a
 import { useArticlesDnd } from "@/lib/hooks/useArticlesDnd";
 import { SortableArticleCard } from "./SortableArticleCard";
 import type { ArticlesViewProps } from "./types";
+import { useSyncedState } from "@/lib/hooks/use-synced-state";
 
 export function ArticlesView({ initialArticles }: ArticlesViewProps) {
   const router = useRouter();
-  const [articles, setArticles] = useState(initialArticles);
+  const [articles, setArticles] = useSyncedState(initialArticles);
   const [deleteCandidate, setDeleteCandidate] = useState<string | null>(null);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
-
-  useEffect(() => {
-    setArticles(initialArticles);
-  }, [initialArticles]);
 
   const { sensors, handleDragEnd } = useArticlesDnd({
     articles,

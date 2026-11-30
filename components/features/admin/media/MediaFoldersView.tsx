@@ -4,7 +4,7 @@
  */
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Trash2, Edit, Plus, Folder, ArrowLeft } from "lucide-react";
@@ -30,6 +30,7 @@ import {
 import type { MediaFolderDTO } from "@/lib/schemas/media";
 import { deleteMediaFolderAction } from "@/lib/actions/media-folders-actions";
 import { MediaFolderFormDialog } from "./MediaFolderFormDialog";
+import { useSyncedState } from "@/lib/hooks/use-synced-state";
 
 interface MediaFoldersViewProps {
     initialFolders: MediaFolderDTO[];
@@ -37,17 +38,12 @@ interface MediaFoldersViewProps {
 
 export function MediaFoldersView({ initialFolders }: MediaFoldersViewProps) {
     const router = useRouter();
-    const [folders, setFolders] = useState(initialFolders);
+    const [folders, setFolders] = useSyncedState(initialFolders);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingFolder, setEditingFolder] = useState<MediaFolderDTO | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [deleteCandidate, setDeleteCandidate] = useState<MediaFolderDTO | null>(null);
     const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
-
-    // Sync local state with props changes
-    useEffect(() => {
-        setFolders(initialFolders);
-    }, [initialFolders]);
 
     const handleCreate = useCallback(() => {
         setEditingFolder(null);

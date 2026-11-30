@@ -5,7 +5,7 @@
  * Tests all CRUD operations directly via Supabase admin client
  * (bypasses server-only restriction for testing)
  *
- * Run with: pnpm exec tsx scripts/test-spectacles-crud.ts
+ * Run with: pnpm test:spectacles:crud
  */
 import * as dotenv from "dotenv";
 import { resolve } from "path";

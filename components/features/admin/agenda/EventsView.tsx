@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect, useMemo } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -19,6 +19,7 @@ import { EventsTable } from "./EventsTable";
 import type { EventSortField, EventSortState } from "./EventsTable";
 import { sortEvents, getNextSortState } from "@/lib/tables/event-table-helpers";
 import type { EventClientDTO } from "@/lib/types/admin-agenda-client";
+import { useSyncedState } from "@/lib/hooks/use-synced-state";
 
 interface EventsViewProps {
     initialEvents: EventClientDTO[];
@@ -26,15 +27,10 @@ interface EventsViewProps {
 
 export function EventsView({ initialEvents }: EventsViewProps) {
     const router = useRouter();
-    const [events, setEvents] = useState(initialEvents);
+    const [events, setEvents] = useSyncedState(initialEvents);
     const [sortState, setSortState] = useState<EventSortState | null>(null);
     const [eventToDelete, setEventToDelete] = useState<EventClientDTO | null>(null);
     const [isDeleting, setIsDeleting] = useState(false);
-
-    // ✅ CRITIQUE : Sync local state when props change
-    useEffect(() => {
-        setEvents(initialEvents);
-    }, [initialEvents]);
 
     // Sort events based on current sort state
     const sortedEvents = useMemo(() => {

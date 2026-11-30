@@ -114,13 +114,6 @@ export function ArticleNewForm() {
     });
 
     useEffect(() => {
-        if (!autoSave.draftId || autoSave.draftId === savedDraftId) {
-            return;
-        }
-        setSavedDraftId(autoSave.draftId);
-    }, [autoSave.draftId, savedDraftId]);
-
-    useEffect(() => {
         const handleBeforeUnload = (event: BeforeUnloadEvent) => {
             if (!autoSave.isSaving) {
                 return;

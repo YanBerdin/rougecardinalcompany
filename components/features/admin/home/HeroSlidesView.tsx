@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { DndContext, closestCenter } from "@dnd-kit/core";
 import { SortableContext, verticalListSortingStrategy } from "@dnd-kit/sortable";
@@ -25,6 +25,7 @@ import type { HeroSlideDTO } from "@/lib/schemas/home-content";
 import { useHeroSlidesDnd } from "@/lib/hooks/useHeroSlidesDnd";
 import { useHeroSlidesDelete } from "@/lib/hooks/useHeroSlidesDelete";
 import { HERO_SLIDE_LIMITS } from "@/lib/constants/hero-slides";
+import { useSyncedState } from "@/lib/hooks/use-synced-state";
 
 interface HeroSlidesViewProps {
     initialSlides: HeroSlideDTO[];
@@ -106,13 +107,9 @@ function SortableSlide({ slide, index, onEdit, onDelete }: SortableSlideProps) {
 
 export function HeroSlidesView({ initialSlides }: HeroSlidesViewProps) {
     const router = useRouter();
-    const [slides, setSlides] = useState(initialSlides);
+    const [slides, setSlides] = useSyncedState(initialSlides);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingSlide, setEditingSlide] = useState<HeroSlideDTO | null>(null);
-
-    useEffect(() => {
-        setSlides(initialSlides);
-    }, [initialSlides]);
 
     const { sensors, handleDragEnd } = useHeroSlidesDnd({
         slides,

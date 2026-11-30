@@ -54,6 +54,8 @@
     "test:agenda:crud": "tsx scripts/test-admin-agenda-crud.ts",
     "test:agenda:query": "tsx scripts/test-agenda-query.ts",
     "test:dal": "tsx scripts/test-all-dal-functions.ts",
+    "test:spectacles:crud": "tsx scripts/test-spectacles-crud.ts",
+    "test:spectacles:dal": "tsx --import ./scripts/lib/next-runtime-stubs.ts --env-file=.env.local scripts/test-spectacles-dal.ts",
     "test:data-retention": "tsx scripts/test-data-retention.ts",
     "test:thumbnail:local": "tsx scripts/test-thumbnail-generation.ts",
     "test:thumbnail:local:direct": "tsx scripts/test-thumbnail-direct.ts",

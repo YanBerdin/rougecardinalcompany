@@ -1,10 +1,17 @@
 # Progression du projet
 
-**Dernière mise à jour :** 2026-11-28
+**Dernière mise à jour :** 2026-11-30
 
 Ce fichier synthétise l’état des tâches récentes. Les comptes rendus détaillés conservés avant compaction sont disponibles dans [l’archive complète](archive/progress/2026-08-20-before-compaction.md).
 
 ## Terminées récemment
+
+### TASK113 — Avertissements React Compiler
+
+- **Statut :** terminé (2026-11-30).
+- **Fait :** `form.watch()` → `useWatch` ; `set-state-in-effect` corrigé dans ~30 composants (`useSyncedState`, props directes, `useSyncExternalStore`, resets au rendu) ; scripts `test:spectacles:crud` (9/9) et `test:spectacles:dal` (6/6). Guide CRUD v1.2.
+- **Reste à faire :** test manuel de MediaLibraryPicker et du carousel ; `no-console` hors périmètre.
+- **Détails :** [TASK113](tasks/TASK113-react-compiler-lint-cleanup.md)
 
 ### TASK112 — Webhook Resend : signature Svix
 

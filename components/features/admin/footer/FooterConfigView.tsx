@@ -1,16 +1,12 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { FooterConfigForm } from "./FooterConfigForm";
 import type { FooterConfigViewProps } from "./types";
+import { useSyncedState } from "@/lib/hooks/use-synced-state";
 
 export function FooterConfigView({ initialConfig }: FooterConfigViewProps) {
-    const [config, setConfig] = useState(initialConfig);
-
-    // Sync local state when props change (after router.refresh())
-    useEffect(() => {
-        setConfig(initialConfig);
-    }, [initialConfig]);
+    const [config, setConfig] = useSyncedState(initialConfig);
 
     return (
         <div className="space-y-6">

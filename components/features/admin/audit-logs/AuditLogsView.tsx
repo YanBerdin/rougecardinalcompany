@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useTransition, useCallback, useMemo } from "react";
+import { useState, useTransition, useCallback, useMemo } from "react";
+import { useSyncedState } from "@/lib/hooks/use-synced-state";
 import { useRouter } from "next/navigation";
 import { AuditLogFilters } from "./AuditLogFilters";
 import { AuditLogsTable } from "./AuditLogsTable";
@@ -24,19 +25,12 @@ export function AuditLogsView({
 }: AuditLogsViewProps) {
     const router = useRouter();
     const [isPending, startTransition] = useTransition();
-    const [logs, setLogs] = useState(initialLogs);
-    const [totalCount, setTotalCount] = useState(initialTotalCount);
-    const [filters, setFilters] = useState<AuditLogFilter>(initialFilters);
+    const logs = initialLogs;
+    const totalCount = initialTotalCount;
+    const [filters, setFilters] = useSyncedState<AuditLogFilter>(initialFilters);
     const [selectedLog, setSelectedLog] = useState<AuditLogDTO | null>(null);
     const [isExporting, setIsExporting] = useState(false);
     const [sortState, setSortState] = useState<AuditLogSortState | null>(null);
-
-    // ✅ CRITIQUE: Sync local state when props change (after router.refresh())
-    useEffect(() => {
-        setLogs(initialLogs);
-        setTotalCount(initialTotalCount);
-        setFilters(initialFilters);
-    }, [initialLogs, initialTotalCount, initialFilters]);
 
     // Sort logs based on current sort state
     const sortedLogs = useMemo(() => {

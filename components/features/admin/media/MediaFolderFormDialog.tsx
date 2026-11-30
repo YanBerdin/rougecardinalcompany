@@ -4,7 +4,7 @@
  */
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import { AlertCircle } from "lucide-react";
 import {
@@ -43,6 +43,10 @@ export interface MediaFolderFormDialogProps {
     setIsSubmitting: (value: boolean) => void;
 }
 
+function toParentIdValue(folder: MediaFolderDTO | null): string {
+    return folder?.parent_id ? String(folder.parent_id) : "root";
+}
+
 export function MediaFolderFormDialog({
     open,
     onClose,
@@ -52,24 +56,19 @@ export function MediaFolderFormDialog({
     isSubmitting,
     setIsSubmitting,
 }: MediaFolderFormDialogProps) {
-    const [name, setName] = useState("");
-    const [slug, setSlug] = useState("");
-    const [description, setDescription] = useState("");
-    const [parentId, setParentId] = useState<string>("root");
+    const [name, setName] = useState(folder?.name ?? "");
+    const [slug, setSlug] = useState(folder?.slug ?? "");
+    const [description, setDescription] = useState(folder?.description ?? "");
+    const [parentId, setParentId] = useState<string>(toParentIdValue(folder));
+    const [previousFolder, setPreviousFolder] = useState(folder);
 
-    useEffect(() => {
-        if (folder) {
-            setName(folder.name);
-            setSlug(folder.slug);
-            setDescription(folder.description || "");
-            setParentId(folder.parent_id ? String(folder.parent_id) : "root");
-        } else {
-            setName("");
-            setSlug("");
-            setDescription("");
-            setParentId("root");
-        }
-    }, [folder]);
+    if (folder !== previousFolder) {
+        setPreviousFolder(folder);
+        setName(folder?.name ?? "");
+        setSlug(folder?.slug ?? "");
+        setDescription(folder?.description ?? "");
+        setParentId(toParentIdValue(folder));
+    }
 
     const generateSlug = (value: string): string => {
         return value

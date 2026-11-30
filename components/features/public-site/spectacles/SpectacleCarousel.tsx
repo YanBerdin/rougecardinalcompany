@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState, useRef } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import Image from "next/image";
 import useEmblaCarousel from "embla-carousel-react";
 import type { EmblaCarouselType } from "embla-carousel";
@@ -137,8 +137,26 @@ function MultiImageCarousel({
         [autoplayPlugin],
     );
 
-    const [selectedIndex, setSelectedIndex] = useState(0);
-    const [scrollSnaps, setScrollSnaps] = useState<number[]>([]);
+    const subscribeToEmbla = useCallback(
+        (onChange: () => void): (() => void) => {
+            if (!emblaApi) return () => {};
+            emblaApi.on("select", onChange).on("reInit", onChange);
+            return () => {
+                emblaApi.off("select", onChange).off("reInit", onChange);
+            };
+        },
+        [emblaApi],
+    );
+    const selectedIndex = useSyncExternalStore(
+        subscribeToEmbla,
+        () => emblaApi?.selectedScrollSnap() ?? 0,
+        () => 0,
+    );
+    const scrollSnapCount = useSyncExternalStore(
+        subscribeToEmbla,
+        () => emblaApi?.scrollSnapList().length ?? 0,
+        () => 0,
+    );
 
     // Scale tween refs
     const tweenFactor = useRef(0);
@@ -194,31 +212,16 @@ function MultiImageCarousel({
         [],
     );
 
-    // ---------- Dot / select sync ----------
-
-    const onSelect = useCallback((api: EmblaCarouselType): void => {
-        setSelectedIndex(api.selectedScrollSnap());
-    }, []);
-
-    const onInit = useCallback((api: EmblaCarouselType): void => {
-        setScrollSnaps(api.scrollSnapList());
-    }, []);
-
     // ---------- Effects ----------
 
     useEffect(() => {
         if (!emblaApi) return;
 
-        onInit(emblaApi);
-        onSelect(emblaApi);
         setTweenNodes(emblaApi);
         setTweenFactor(emblaApi);
         tweenScale(emblaApi);
 
         emblaApi
-            .on("reInit", onInit)
-            .on("reInit", onSelect)
-            .on("select", onSelect)
             .on("reInit", setTweenNodes)
             .on("reInit", setTweenFactor)
             .on("reInit", tweenScale)
@@ -227,16 +230,13 @@ function MultiImageCarousel({
 
         return () => {
             emblaApi
-                .off("reInit", onInit)
-                .off("reInit", onSelect)
-                .off("select", onSelect)
                 .off("reInit", setTweenNodes)
                 .off("reInit", setTweenFactor)
                 .off("reInit", tweenScale)
                 .off("scroll", tweenScale)
                 .off("slideFocus", tweenScale);
         };
-    }, [emblaApi, onInit, onSelect, setTweenNodes, setTweenFactor, tweenScale]);
+    }, [emblaApi, setTweenNodes, setTweenFactor, tweenScale]);
 
     useEffect(() => {
         if (prefersReducedMotion) {
@@ -339,7 +339,7 @@ function MultiImageCarousel({
                     aria-label="Navigation slides"
                     className="flex items-center gap-1"
                 >
-                    {scrollSnaps.map((_, index) => (
+                    {Array.from({ length: scrollSnapCount }, (_, index) => (
                         <button
                             key={index}
                             type="button"

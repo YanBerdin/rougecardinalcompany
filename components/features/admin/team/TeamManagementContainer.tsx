@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
+import { useSyncedState } from "@/lib/hooks/use-synced-state";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { TeamMemberList } from "./TeamMemberList";
@@ -27,7 +28,7 @@ import { Plus } from "lucide-react";
 
 export function TeamManagementContainer({ initialMembers }: TeamManagementContainerProps) {
   const router = useRouter();
-  const [members, setMembers] = useState<TeamManagementContainerProps["initialMembers"]>(initialMembers || []);
+  const [members, setMembers] = useSyncedState<TeamManagementContainerProps["initialMembers"]>(initialMembers);
   const [showInactive, setShowInactive] = useState(false);
 
   // Dialogs state
@@ -43,11 +44,6 @@ export function TeamManagementContainer({ initialMembers }: TeamManagementContai
     null
   );
   const [openHardDeleteDialog, setOpenHardDeleteDialog] = useState(false);
-
-  // ✅ CRITICAL: Sync local state when props change (after router.refresh())
-  useEffect(() => {
-    setMembers(initialMembers);
-  }, [initialMembers]);
 
   function requestDeactivateTeamMember(id: number) {
     setDeactivateCandidate(id);

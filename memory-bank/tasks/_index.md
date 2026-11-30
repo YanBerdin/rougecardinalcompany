@@ -2,6 +2,8 @@
 
 ## Completed
 
+- `TASK113` Nettoyage des avertissements React Compiler — **COMPLÈTE ✅ 2026-11-30** — `form.watch()` remplacé par `useWatch` (12 formulaires) ; `set-state-in-effect` corrigé partout via `useSyncedState`, props lues directement, `useMediaQuery` / `useSyncExternalStore` et resets pendant le rendu. Scripts `test:spectacles:crud` / `test:spectacles:dal` ajoutés. Guide CRUD v1.2 et `systemPatterns.md` à jour. Voir `memory-bank/tasks/TASK113-react-compiler-lint-cleanup.md`
+
 - `TASK112` Webhook Resend : CodeQL format string + signature Svix — **COMPLÈTE ✅ 2026-11-28** — la route `/api/webhooks/resend` n'authentifiait pas l'expéditeur (désabonnement arbitraire possible). Vérification Svix via `node:crypto`, schéma Zod strict aligné sur le vrai payload, `RESEND_WEBHOOK_SECRET`. Événement réel validé (200). Voir `memory-bank/tasks/TASK112-resend-webhook-signature.md`
 
 - `TASK111` Incident 504 production (pool PostgREST bloqué) — **COMPLÈTE ✅ 2026-11-04** — `PGRST003` puis `PGRST002` côté Supabase, Postgres sain ; résolu par `Restart project`. Ajout d'un timeout 5 s sur les requêtes `/rest/v1/` dans `supabase/server.ts` pour rendre les fallbacks au lieu d'un 504. Voir `memory-bank/tasks/TASK111-incident-504-postgrest-pool.md`

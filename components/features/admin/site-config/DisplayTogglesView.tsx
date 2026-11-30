@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { updateDisplayToggleAction } from "@/lib/actions/site-config-actions";
@@ -25,22 +25,12 @@ export function DisplayTogglesView({
     const router = useRouter();
     const [updatingKey, setUpdatingKey] = useState<string | null>(null);
 
-    const [togglesBySection, setTogglesBySection] = useState<Record<string, DisplayToggleDTO[]>>({
+    const togglesBySection: Record<string, DisplayToggleDTO[]> = {
         home: initialHomeToggles,
         presse: initialPresseToggles,
         agenda: initialAgendaToggles,
         contact: initialContactToggles,
-    });
-
-    // Sync local state when props change (after router.refresh())
-    useEffect(() => {
-        setTogglesBySection({
-            home: initialHomeToggles,
-            presse: initialPresseToggles,
-            agenda: initialAgendaToggles,
-            contact: initialContactToggles,
-        });
-    }, [initialHomeToggles, initialPresseToggles, initialAgendaToggles, initialContactToggles]);
+    };
 
     const handleToggle = useCallback(
         async (key: string, enabled: boolean): Promise<void> => {
