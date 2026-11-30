@@ -39,11 +39,32 @@
     "chat.mcp.serverSampling": {
         "rougecardinalcompany/.vscode/mcp.json: supabase": {
             "allowedModels": [
-                "copilot/claude-sonnet-4.5",
-                "copilot/gpt-5-mini",
+                "copilot/claude-sonnet-5.5",
+                "copilot/gpt-6",
                 "copilot/grok-code-fast-1",
-                "copilot/claude-opus-4.5",
-                "copilot/claude-opus-4.6",
+                "copilot/claude-opus-5.5",
+                "copilot/claude-haiku-5.5"
+            ]
+        },
+        "rougecardinalcompany/.mcp.json: github": {
+            "allowedModels": [
+                "copilot/auto",
+                "copilot/claude-fable-5.2",
+                "copilot/claude-haiku-4.5",
+                "copilot/claude-haiku-5.5",
+                "copilot/claude-opus-5.5",
+                "copilot/claude-sonnet-5.5",
+                "agent-host-copilotcli:auto",
+                "agent-host-copilotcli:hydrafusion",
+                "agent-host-copilotcli:hydrafusion-max",
+                "copilot/gemini-4-neon",
+                "copilot/gpt-5.6-luna",
+                "copilot/gpt-5.6-sol",
+                "copilot/gpt-6-luna",
+                "copilot/gpt-6-sol",
+                "copilot/gpt-6.1-terra",
+                "copilot/gpt-6.2-astra",
+                "copilot/gpt-6.2-sol"
             ]
         }
     },
