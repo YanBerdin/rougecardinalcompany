@@ -1,6 +1,6 @@
 "use client";
 
-import type { UseFormReturn } from "react-hook-form";
+import { useWatch, type UseFormReturn } from "react-hook-form";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -44,6 +44,8 @@ export function PressReleaseFormFields({
     imageLabel,
     imageDescription,
 }: PressReleaseFormFieldsProps) {
+    const isPublic = useWatch({ control: form.control, name: "public" });
+
     return (
         <>
             <Card>
@@ -167,7 +169,7 @@ export function PressReleaseFormFields({
                     <div className="flex items-center space-x-2">
                         <Switch
                             id="public"
-                            checked={form.watch("public")}
+                            checked={isPublic}
                             onCheckedChange={(checked) => form.setValue("public", checked)}
                             disabled={isPending}
                         />

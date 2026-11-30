@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useMediaQuery } from "./use-media-query";
+
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 /**
  * Détecte si l'utilisateur préfère réduire les animations
@@ -9,23 +11,5 @@ import { useState, useEffect } from "react";
  * @returns `true` si la préférence système est "reduce", `false` sinon.
  */
 export function usePrefersReducedMotion(): boolean {
-    const [prefersReducedMotion, setPrefersReducedMotion] = useState(() => {
-        if (typeof window === "undefined") return false;
-        return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    });
-
-    useEffect(() => {
-        const mediaQuery = window.matchMedia(
-            "(prefers-reduced-motion: reduce)",
-        );
-
-        const handler = (event: MediaQueryListEvent): void => {
-            setPrefersReducedMotion(event.matches);
-        };
-
-        mediaQuery.addEventListener("change", handler);
-        return () => mediaQuery.removeEventListener("change", handler);
-    }, []);
-
-    return prefersReducedMotion;
+    return useMediaQuery(REDUCED_MOTION_QUERY);
 }

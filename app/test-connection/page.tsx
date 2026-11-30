@@ -194,7 +194,10 @@ export default function TestConnectionPage() {
     setIsLoading(true);
     setConnectionStatus("loading");
     setErrorMessage("");
+    await runConnectionTest();
+  };
 
+  const runConnectionTest = async () => {
     try {
       // Test de connexion fiable
       const connectionTest = await checkSupabaseConnection(supabase);
@@ -285,10 +288,10 @@ export default function TestConnectionPage() {
     }
   };
 
-  // Intentionally run once on mount; testConnection is stable for this debug page
+  // Intentionally run once on mount; initial state already matches the loading reset
 
   useEffect(() => {
-    testConnection();
+    runConnectionTest();
   }, []);
 
   return (

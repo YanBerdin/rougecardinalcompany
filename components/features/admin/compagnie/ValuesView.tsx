@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2, Eye } from "lucide-react";
@@ -21,20 +21,16 @@ import { deleteCompagnieValueAction } from "@/app/(admin)/admin/compagnie/compag
 import { ValueForm } from "./ValueForm";
 import type { ValuesViewProps } from "./types";
 import type { CompagnieValueDTO } from "@/lib/schemas/compagnie-admin";
+import { useSyncedState } from "@/lib/hooks/use-synced-state";
 
 type ValueItem = Omit<CompagnieValueDTO, "id"> & { id: string };
 
 export function ValuesView({ initialValues }: ValuesViewProps) {
     const router = useRouter();
-    const [values, setValues] = useState<ValueItem[]>(initialValues);
+    const [values, setValues] = useSyncedState<ValueItem[]>(initialValues);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingItem, setEditingItem] = useState<ValueItem | null>(null);
     const [deletingId, setDeletingId] = useState<string | null>(null);
-
-    // Sync local state when props change after router.refresh()
-    useEffect(() => {
-        setValues(initialValues);
-    }, [initialValues]);
 
     const handleCreate = useCallback(() => {
         setEditingItem(null);

@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -82,13 +82,25 @@ export function PressReleaseNewForm({
     });
 
     // Warning progressif
-    const isPublic = form.watch("public");
-    const imageUrl = form.watch("image_url");
-    const imageMediaId = form.watch("image_media_id");
-    const watchedTitle = form.watch("title");
-    const watchedDescription = form.watch("description");
-    const watchedDatePublication = form.watch("date_publication");
-    const [showPublicWarning, setShowPublicWarning] = useState(false);
+    const [
+        isPublic,
+        imageUrl,
+        imageMediaId,
+        watchedTitle,
+        watchedDescription,
+        watchedDatePublication,
+    ] = useWatch({
+        control: form.control,
+        name: ["public", "image_url", "image_media_id", "title", "description", "date_publication"],
+    });
+    const hasImage = Boolean(imageUrl || imageMediaId);
+    const showPublicWarning =
+        Boolean(isPublic) &&
+        (!watchedTitle ||
+            !watchedDescription ||
+            !watchedDatePublication ||
+            !hasImage ||
+            (Boolean(imageUrl) && isImageValidated !== true));
     const hasSavedDraft = Boolean(savedDraftId);
 
     const handleAutoCreate = useCallback(async (payload: PressReleaseAutoSavePayload) => {
@@ -119,13 +131,6 @@ export function PressReleaseNewForm({
     });
 
     useEffect(() => {
-        if (!autoSave.draftId || autoSave.draftId === savedDraftId) {
-            return;
-        }
-        setSavedDraftId(autoSave.draftId);
-    }, [autoSave.draftId, savedDraftId]);
-
-    useEffect(() => {
         const handleBeforeUnload = (event: BeforeUnloadEvent) => {
             if (!autoSave.isSaving) {
                 return;
@@ -140,30 +145,6 @@ export function PressReleaseNewForm({
             window.removeEventListener("beforeunload", handleBeforeUnload);
         };
     }, [autoSave.isSaving]);
-
-    useEffect(() => {
-        if (isPublic) {
-            const hasImage = imageUrl || imageMediaId;
-            const isIncomplete =
-                !watchedTitle ||
-                !watchedDescription ||
-                !watchedDatePublication ||
-                !hasImage ||
-                (imageUrl && isImageValidated !== true);
-
-            setShowPublicWarning(Boolean(isIncomplete));
-        } else {
-            setShowPublicWarning(false);
-        }
-    }, [
-        isPublic,
-        imageUrl,
-        imageMediaId,
-        isImageValidated,
-        watchedTitle,
-        watchedDescription,
-        watchedDatePublication,
-    ]);
 
     const onSubmit = async (data: PressReleaseFormValues) => {
         if (hasUnvalidatedExternalImage(data, isImageValidated)) {

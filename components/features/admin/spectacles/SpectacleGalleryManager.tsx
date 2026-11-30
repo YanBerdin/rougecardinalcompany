@@ -64,6 +64,15 @@ import type { SpectacleGalleryManagerProps } from "./types";
 // Main Component
 // ============================================================================
 
+const GALLERY_LOAD_ERROR_MESSAGE = "Erreur lors du chargement de la galerie";
+
+async function loadGalleryPhotos(spectacleId: number): Promise<GalleryPhotoTransport[]> {
+    const response = await fetch(`/api/admin/spectacles/${spectacleId}/gallery-photos`);
+    if (!response.ok) throw new Error("Failed to fetch gallery photos");
+    const json = await response.json() as { success: true; data: GalleryPhotoTransport[] };
+    return json.data;
+}
+
 export function SpectacleGalleryManager({
     spectacleId,
 }: SpectacleGalleryManagerProps): React.JSX.Element {
@@ -88,21 +97,23 @@ export function SpectacleGalleryManager({
     // ---------- Fetch photos ----------
     const fetchPhotos = useCallback(async (): Promise<void> => {
         try {
-            const response = await fetch(
-                `/api/admin/spectacles/${spectacleId}/gallery-photos`,
-            );
-            if (!response.ok) throw new Error("Failed to fetch gallery photos");
-
-            const json = await response.json() as { success: true; data: GalleryPhotoTransport[] };
-            setPhotos(json.data);
-        } catch (error) {
-            toast.error("Erreur lors du chargement de la galerie");
+            setPhotos(await loadGalleryPhotos(spectacleId));
+        } catch {
+            toast.error(GALLERY_LOAD_ERROR_MESSAGE);
         }
     }, [spectacleId]);
 
     useEffect(() => {
-        fetchPhotos();
-    }, [fetchPhotos]);
+        let isCancelled = false;
+        loadGalleryPhotos(spectacleId)
+            .then((loadedPhotos) => {
+                if (!isCancelled) setPhotos(loadedPhotos);
+            })
+            .catch(() => toast.error(GALLERY_LOAD_ERROR_MESSAGE));
+        return () => {
+            isCancelled = true;
+        };
+    }, [spectacleId]);
 
     // ---------- Add photo ----------
     const handleMediaSelected = useCallback(

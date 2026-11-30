@@ -5,7 +5,7 @@
  */
 "use client";
 
-import { useState, useEffect, useCallback, useMemo } from "react";
+import { useState, useCallback, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
@@ -14,6 +14,7 @@ import {
 } from "./MediaLibraryContext";
 import type { MediaItemExtendedDTO, MediaTagDTO, MediaFolderDTO } from "@/lib/schemas/media";
 import type { MediaSelectResult } from "./types";
+import { useSyncedState } from "@/lib/hooks/use-synced-state";
 
 interface MediaLibraryProviderProps {
     initialMedia: MediaItemExtendedDTO[];
@@ -29,7 +30,7 @@ export function MediaLibraryProvider({
     children,
 }: MediaLibraryProviderProps) {
     const router = useRouter();
-    const [media, setMedia] = useState(initialMedia);
+    const [media, setMedia] = useSyncedState(initialMedia);
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedFolder, setSelectedFolder] = useState<string>("all");
     const [selectedTag, setSelectedTag] = useState<string>("all");
@@ -38,11 +39,6 @@ export function MediaLibraryProvider({
     const [selectionMode, setSelectionMode] = useState(false);
     const [isUploadOpen, setIsUploadOpen] = useState(false);
     const [uploadFolder, setUploadFolder] = useState<string>("uploads");
-
-    // Sync local state when props change (after router.refresh())
-    useEffect(() => {
-        setMedia(initialMedia);
-    }, [initialMedia]);
 
     const filteredMedia = useMemo(() => {
         return media.filter((item) => {

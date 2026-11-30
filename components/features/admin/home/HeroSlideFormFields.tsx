@@ -1,6 +1,6 @@
 "use client";
 
-import type { UseFormReturn } from "react-hook-form";
+import { useWatch, type UseFormReturn } from "react-hook-form";
 import {
     FormControl,
     FormField,
@@ -20,8 +20,10 @@ interface HeroSlideFormFieldsProps {
 }
 
 export function HeroSlideFormFields({ form }: HeroSlideFormFieldsProps) {
-    const subtitleValue = form.watch("subtitle") ?? "";
-    const descriptionValue = form.watch("description") ?? "";
+    const [subtitleValue = "", descriptionValue = ""] = useWatch({
+        control: form.control,
+        name: ["subtitle", "description"],
+    });
 
     return (
         <>

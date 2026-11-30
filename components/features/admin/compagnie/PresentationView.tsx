@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { Pencil, Eye } from "lucide-react";
 import Link from "next/link";
@@ -12,6 +12,7 @@ import type {
     PresentationSectionDTO,
     SectionKind,
 } from "@/lib/schemas/compagnie-admin";
+import { useSyncedState } from "@/lib/hooks/use-synced-state";
 
 type SectionItem = Omit<PresentationSectionDTO, "id"> & { id: string };
 
@@ -28,14 +29,9 @@ const KIND_LABELS: Record<SectionKind, string> = {
 
 export function PresentationView({ initialSections }: PresentationViewProps) {
     const router = useRouter();
-    const [sections, setSections] = useState<SectionItem[]>(initialSections);
+    const [sections, setSections] = useSyncedState<SectionItem[]>(initialSections);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingItem, setEditingItem] = useState<SectionItem | null>(null);
-
-    // Sync local state when props change after router.refresh()
-    useEffect(() => {
-        setSections(initialSections);
-    }, [initialSections]);
 
     const handleEdit = useCallback((item: SectionItem) => {
         setEditingItem(item);

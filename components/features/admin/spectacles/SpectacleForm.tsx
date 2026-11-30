@@ -81,44 +81,39 @@ export default function SpectacleForm({
   });
 
   // Watch public checkbox and form values for dynamic validation feedback
-  const isPublic = form.watch("public") ?? false;
-  const currentStatus = form.watch("status") ?? "draft";
-  const imageUrl = form.watch("image_url");
-  const [showPublicWarning, setShowPublicWarning] = useState(false);
-
-  // Watch fields used in the progressive validation useEffect deps
-  const [watchedGenre, watchedPremiere, watchedShortDesc, watchedDesc] =
-    useWatch({
-      control: form.control,
-      name: ["genre", "premiere", "short_description", "description"],
-    });
-
-  // Show progressive validation warning when public=true
-  useEffect(() => {
-    if (isPublic) {
-      const isIncomplete =
-        currentStatus === "draft" ||
-        !watchedGenre ||
-        !watchedPremiere ||
-        !watchedShortDesc ||
-        !watchedDesc ||
-        !imageUrl ||
-        isImageValidated !== true;
-
-      setShowPublicWarning(isIncomplete);
-    } else {
-      setShowPublicWarning(false);
-    }
-  }, [
-    isPublic,
-    currentStatus,
+  const [
+    watchedPublic,
+    watchedStatus,
     imageUrl,
-    isImageValidated,
     watchedGenre,
     watchedPremiere,
     watchedShortDesc,
     watchedDesc,
-  ]);
+  ] = useWatch({
+    control: form.control,
+    name: [
+      "public",
+      "status",
+      "image_url",
+      "genre",
+      "premiere",
+      "short_description",
+      "description",
+    ],
+  });
+  const isPublic = watchedPublic ?? false;
+  const currentStatus = watchedStatus ?? "draft";
+
+  // Progressive validation warning when public=true
+  const showPublicWarning =
+    isPublic &&
+    (currentStatus === "draft" ||
+      !watchedGenre ||
+      !watchedPremiere ||
+      !watchedShortDesc ||
+      !watchedDesc ||
+      !imageUrl ||
+      isImageValidated !== true);
 
   const handleAutoCreate = useCallback(
     async (payload: SpectacleAutoSavePayload) => {

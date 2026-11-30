@@ -4,7 +4,7 @@
  */
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { toast } from "sonner";
 import {
     Dialog,
@@ -41,21 +41,17 @@ export function MediaTagFormDialog({
     isSubmitting,
     setIsSubmitting,
 }: MediaTagFormDialogProps) {
-    const [name, setName] = useState("");
-    const [description, setDescription] = useState("");
-    const [color, setColor] = useState("");
+    const [name, setName] = useState(tag?.name ?? "");
+    const [description, setDescription] = useState(tag?.description ?? "");
+    const [color, setColor] = useState(tag?.color ?? "");
+    const [previousTag, setPreviousTag] = useState(tag);
 
-    useEffect(() => {
-        if (tag) {
-            setName(tag.name);
-            setDescription(tag.description || "");
-            setColor(tag.color || "");
-        } else {
-            setName("");
-            setDescription("");
-            setColor("");
-        }
-    }, [tag]);
+    if (tag !== previousTag) {
+        setPreviousTag(tag);
+        setName(tag?.name ?? "");
+        setDescription(tag?.description ?? "");
+        setColor(tag?.color ?? "");
+    }
 
     const handleSubmit = async (e: React.FormEvent) => {
         e.preventDefault();

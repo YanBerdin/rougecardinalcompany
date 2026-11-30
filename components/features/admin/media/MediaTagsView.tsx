@@ -4,7 +4,7 @@
  */
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Trash2, Edit, Plus, Tag, ArrowLeft } from "lucide-react";
@@ -30,6 +30,7 @@ import {
 import type { MediaTagDTO } from "@/lib/schemas/media";
 import { deleteMediaTagAction } from "@/lib/actions/media-tags-actions";
 import { MediaTagFormDialog } from "./MediaTagFormDialog";
+import { useSyncedState } from "@/lib/hooks/use-synced-state";
 
 interface MediaTagsViewProps {
     initialTags: MediaTagDTO[];
@@ -37,17 +38,12 @@ interface MediaTagsViewProps {
 
 export function MediaTagsView({ initialTags }: MediaTagsViewProps) {
     const router = useRouter();
-    const [tags, setTags] = useState(initialTags);
+    const [tags, setTags] = useSyncedState(initialTags);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingTag, setEditingTag] = useState<MediaTagDTO | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
     const [deleteCandidate, setDeleteCandidate] = useState<MediaTagDTO | null>(null);
     const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
-
-    // Sync local state with props changes
-    useEffect(() => {
-        setTags(initialTags);
-    }, [initialTags]);
 
     const handleCreate = useCallback(() => {
         setEditingTag(null);

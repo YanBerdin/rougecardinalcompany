@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import {
     FormControl,
     FormField,
@@ -25,7 +25,7 @@ const SHOW_MILESTONES = ["founder"];
 
 export function PresentationFormFields() {
     const form = useFormContext<PresentationSectionFormValues>();
-    const kind = form.watch("kind");
+    const kind = useWatch({ control: form.control, name: "kind" });
 
     return (
         <div className="space-y-4">

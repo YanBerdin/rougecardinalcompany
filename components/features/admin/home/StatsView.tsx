@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Plus, Pencil, Trash2 } from "lucide-react";
@@ -21,20 +21,16 @@ import { StatForm } from "./StatForm";
 import type { HomeStatsViewProps } from "./types";
 import type { HomeStatDTO } from "@/lib/schemas/home-content";
 import { Card } from "@/components/ui/card";
+import { useSyncedState } from "@/lib/hooks/use-synced-state";
 
 type StatItem = Omit<HomeStatDTO, "id"> & { id: string };
 
 export function StatsView({ initialStats }: HomeStatsViewProps) {
     const router = useRouter();
-    const [stats, setStats] = useState<StatItem[]>(initialStats);
+    const [stats, setStats] = useSyncedState<StatItem[]>(initialStats);
     const [isFormOpen, setIsFormOpen] = useState(false);
     const [editingItem, setEditingItem] = useState<StatItem | null>(null);
     const [deletingId, setDeletingId] = useState<string | null>(null);
-
-    // Sync local state when props change after router.refresh()
-    useEffect(() => {
-        setStats(initialStats);
-    }, [initialStats]);
 
     const handleCreate = useCallback(() => {
         setEditingItem(null);

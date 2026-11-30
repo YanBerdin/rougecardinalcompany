@@ -10,7 +10,8 @@
  * 2. Fetch spectacle by ID (if any exist)
  * 3. Fetch spectacle by slug (if any exist)
  *
- * Run with: pnpm exec tsx scripts/test-spectacles-dal.ts
+ * Run with: pnpm test:spectacles:dal
+ * (preloads scripts/lib/next-runtime-stubs.ts to stub server-only and next/headers)
  */
 
 import {
@@ -18,9 +19,6 @@ import {
   fetchSpectacleById,
   fetchSpectacleBySlug,
 } from "../lib/dal/spectacles";
-
-// Workaround for server-only package in Node.js scripts
-process.env.NEXT_RUNTIME = "nodejs";
 
 interface TestResult {
   name: string;

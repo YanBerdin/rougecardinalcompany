@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { toast } from "sonner";
@@ -20,16 +20,13 @@ import {
 import { Plus, Pencil, Trash2, Mail, Phone } from "lucide-react";
 import { deletePressContactAction, togglePressContactActiveAction } from "@/app/(admin)/admin/presse/press-contacts-actions";
 import type { PressContactsViewProps } from "./types";
+import { useSyncedState } from "@/lib/hooks/use-synced-state";
 
 export function PressContactsView({ initialContacts }: PressContactsViewProps) {
   const router = useRouter();
-  const [contacts, setContacts] = useState(initialContacts);
+  const [contacts, setContacts] = useSyncedState(initialContacts);
   const [deleteCandidate, setDeleteCandidate] = useState<string | null>(null);
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);
-
-  useEffect(() => {
-    setContacts(initialContacts);
-  }, [initialContacts]);
 
   const requestDelete = useCallback((id: string) => {
     setDeleteCandidate(id);

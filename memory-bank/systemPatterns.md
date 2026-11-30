@@ -947,7 +947,7 @@ Audit Logs Viewer
 │   ├── Fetches data via DAL with filters
 │   └── Passes initialFilters to View
 └── View (Client Component)
-    ├── useState(initialFilters) + useEffect sync
+    ├── useSyncedState(initialFilters) ; logs/totalCount lus directement depuis les props
     ├── handleFilterChange → router.push() with query params
     └── CSV export uses local filters state
 ```
@@ -1900,7 +1900,7 @@ export const ANIMATION_CONFIG = {
 ```bash
 lib/hooks/
 ├── useHeroSlideForm.ts       # Form state + submission (53 lines)
-├── useHeroSlideFormSync.ts   # Props/form sync via useEffect (38 lines)
+├── useHeroSlideFormSync.ts   # Props/form sync via useEffect + form.reset() (38 lines)
 ├── useHeroSlidesDnd.ts       # Drag & drop with @dnd-kit (73 lines)
 └── useHeroSlidesDelete.ts    # Delete confirmation dialog (61 lines)
 ```
@@ -3023,23 +3023,20 @@ export const FeatureFormSchema = z.object({
 export type FeatureFormValues = z.infer<typeof FeatureFormSchema>;
 ```
 
-**Client Component with useEffect Sync** :
+**Client Component with useSyncedState** :
 
 ```typescript
 // components/features/admin/feature/View.tsx
 "use client";
-import { useState, useEffect, useCallback } from "react";
+import { useCallback } from "react";
 import { useRouter } from "next/navigation";
+import { useSyncedState } from "@/lib/hooks/use-synced-state";
 import { deleteFeatureAction } from "@/lib/actions/feature-actions";
 
 export function View({ initialItems }: { initialItems: FeatureDTO[] }) {
   const router = useRouter();
-  const [items, setItems] = useState(initialItems);
-
-  // ✅ CRITIQUE : Sync local state when props change (after router.refresh())
-  useEffect(() => {
-    setItems(initialItems);
-  }, [initialItems]);
+  // ✅ CRITIQUE : resets during render when props change (after router.refresh())
+  const [items, setItems] = useSyncedState(initialItems);
 
   const handleDelete = useCallback(async (id: bigint) => {
     const result = await deleteFeatureAction(String(id));
@@ -3058,7 +3055,7 @@ export function View({ initialItems }: { initialItems: FeatureDTO[] }) {
 >1. `revalidatePath()` UNIQUEMENT dans Server Actions
 >2. DAL retourne `DALResult<T>` sans revalidation
 >3. Schémas UI (number) ≠ Schémas Server (bigint)
->4. useEffect sync pour re-render après router.refresh()
+>4. `useSyncedState` (jamais `useEffect` + setState) pour re-render après router.refresh() ; `useWatch` au lieu de `form.watch()`
 >5. Composants > 300 lignes doivent être splittés
 
 **Références** :
@@ -3066,6 +3063,23 @@ export function View({ initialItems }: { initialItems: FeatureDTO[] }) {
 - Documentation : `.github/instructions/crud-server-actions-pattern.instructions.md`
 - Blueprint : `memory-bank/architecture/Project_Architecture_Blueprint.md`
 - Commit : 8aaefe1 "refactor: Clean Code & TypeScript conformity for TASK026"
+
+#### Patterns compatibles React Compiler (TASK113)
+
+Les règles `react-hooks/set-state-in-effect` et `react-hooks/incompatible-library` sont à 0 ; ne pas les réintroduire.
+
+| Besoin | Pattern |
+| --- | --- |
+| État local resynchronisé après `router.refresh()` | `useSyncedState(prop)` (`lib/hooks/use-synced-state.ts`) |
+| Aucune mutation locale | Lire la prop directement, pas de `useState` |
+| Valeur dérivée (avertissement, filtre, groupe) | Calcul pendant le rendu |
+| Champ RHF observé | `useWatch({ control, name })`, jamais `form.watch("x")` |
+| Media query / préférence système | `useMediaQuery` (`useSyncExternalStore`) |
+| État d'une lib externe (embla…) | `useSyncExternalStore` avec snapshot primitif stable |
+| Reset à l'ouverture d'un dialog / changement d'entité | Comparer à l'état précédent pendant le rendu (`wasOpen`, `previousFolder`) |
+| Fetch au montage | `.then()` + drapeau `isCancelled` ; `setLoading(true)` hors de la fonction appelée par l'effet |
+
+Le setter retourné par `useSyncedState` doit figurer dans les deps des `useCallback`. `form.watch(callback)` (abonnement, ex. `use-form-autosave.ts`) n'est pas signalé.
 
 ### Pattern de Server Components et Client Components
 

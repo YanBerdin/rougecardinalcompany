@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -32,6 +32,7 @@ export function PressContactNewForm() {
             actif: true,
         },
     });
+    const isActif = useWatch({ control: form.control, name: "actif" });
 
     const onSubmit = async (data: PressContactFormValues) => {
         setIsPending(true);
@@ -176,7 +177,7 @@ export function PressContactNewForm() {
                     <div className="flex items-center space-x-2">
                         <Switch
                             id="actif"
-                            checked={form.watch("actif")}
+                            checked={isActif}
                             onCheckedChange={(checked) => form.setValue("actif", checked)}
                             disabled={isPending}
                         />

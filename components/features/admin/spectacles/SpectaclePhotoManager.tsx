@@ -37,6 +37,19 @@ import type { SpectaclePhotoManagerProps, PhotoSlot } from "./types";
 // Component
 // ============================================================================
 
+const PHOTOS_LOAD_ERROR_MESSAGE = "Erreur lors du chargement des photos";
+
+// API route already converts bigint → string
+async function loadPhotoSlots(spectacleId: number): Promise<PhotoSlot[]> {
+    const response = await fetch(`/api/spectacles/${spectacleId}/photos`);
+    if (!response.ok) throw new Error("Failed to fetch photos");
+    const data: SpectaclePhotoTransport[] = await response.json();
+    return [
+        { ordre: 0, photo: data.find((p) => p.ordre === 0) ?? null },
+        { ordre: 1, photo: data.find((p) => p.ordre === 1) ?? null },
+    ];
+}
+
 export function SpectaclePhotoManager({
     spectacleId,
 }: SpectaclePhotoManagerProps) {
@@ -51,34 +64,30 @@ export function SpectaclePhotoManager({
     const [showUpload, setShowUpload] = useState(false);
     const [deleteTarget, setDeleteTarget] = useState<{ ordre: number } | null>(null);
 
-    // ✅ Fetch photos from API route (bigint→string already converted)
     const fetchPhotos = useCallback(async () => {
         try {
-            const response = await fetch(`/api/spectacles/${spectacleId}/photos`);
-            if (!response.ok) {
-                throw new Error('Failed to fetch photos');
-            }
-
-            const data: SpectaclePhotoTransport[] = await response.json();
-
-            // Map to PhotoSlot format
-            const slots: PhotoSlot[] = [
-                { ordre: 0, photo: data.find(p => p.ordre === 0) ?? null },
-                { ordre: 1, photo: data.find(p => p.ordre === 1) ?? null },
-            ];
-
-            setPhotos(slots);
-        } catch (error) {
-            toast.error('Erreur lors du chargement des photos');
+            setPhotos(await loadPhotoSlots(spectacleId));
+        } catch {
+            toast.error(PHOTOS_LOAD_ERROR_MESSAGE);
         } finally {
             setIsLoading(false);
         }
     }, [spectacleId]);
 
-    // Fetch on mount
     useEffect(() => {
-        fetchPhotos();
-    }, [fetchPhotos]);
+        let isCancelled = false;
+        loadPhotoSlots(spectacleId)
+            .then((slots) => {
+                if (!isCancelled) setPhotos(slots);
+            })
+            .catch(() => toast.error(PHOTOS_LOAD_ERROR_MESSAGE))
+            .finally(() => {
+                if (!isCancelled) setIsLoading(false);
+            });
+        return () => {
+            isCancelled = true;
+        };
+    }, [spectacleId]);
 
     // ========================================================================
     // Handlers

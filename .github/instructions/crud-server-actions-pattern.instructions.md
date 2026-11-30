@@ -6,7 +6,7 @@ description: Pattern obligatoire pour implémenter des CRUDs avec Server Actions
 # 🔄 CRUD avec Server Actions - Pattern obligatoire
 
 > Guide d'implémentation pour tous les CRUDs admin nécessitant un re-render immédiat après mutation.  
-> **Version** : 1.1 | **Date** : Novembre 2025  
+> **Version** : 1.2 | **Date** : 2026-11-30  
 > **Mise à jour** : Ajout règles schémas UI, split composants, suppression API Routes obsolètes
 
 ---
@@ -16,7 +16,7 @@ description: Pattern obligatoire pour implémenter des CRUDs avec Server Actions
 Ce pattern résout les problèmes de re-render rencontrés lors de l'implémentation des Hero Slides CRUD.
 
 **Problème** : `revalidatePath()` appelé depuis une API Route ne déclenche pas de re-render immédiat.  
-**Solution** : Utiliser des Server Actions + synchronisation d'état via `useEffect`.
+**Solution** : Utiliser des Server Actions + synchronisation d'état via `useSyncedState` (`lib/hooks/use-synced-state.ts`).
 
 ---
 
@@ -39,7 +39,7 @@ Ce pattern résout les problèmes de re-render rencontrés lors de l'implémenta
 │                              ▼                                  │
 │   components/features/admin/[feature]/View.tsx (Client)         │
 │   ├── useState(initialProps)                                   │
-│   ├── useEffect(() => setState(props), [props]) ← CRITIQUE     │
+│   ├── useSyncedState(initialProps) ← CRITIQUE                  │
 │   └── Calls Server Actions → router.refresh()                   │
 │                              │                                  │
 │                              ▼                                  │
@@ -72,7 +72,7 @@ app/(admin)/admin/[feature]/
 
 components/features/admin/[feature]/
 ├── Container.tsx                 # Server Component
-├── View.tsx                      # Client Component avec useEffect
+├── View.tsx                      # Client Component avec useSyncedState
 ├── Form.tsx                      # Client Component principal (<300 lignes)
 ├── FormFields.tsx                # Sous-composant : champs texte
 └── FormImageSection.tsx          # Sous-composant : section image
@@ -217,9 +217,10 @@ export async function deleteFeatureAction(id: string): Promise<ActionResult> {
 // components/features/admin/[feature]/View.tsx
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
+import { useSyncedState } from "@/lib/hooks/use-synced-state";
 import { deleteFeatureAction } from "@/lib/actions/[feature]-actions";
 import type { FeatureDTO } from "@/lib/schemas/[feature]";
 
@@ -229,14 +230,10 @@ interface ViewProps {
 
 export function View({ initialItems }: ViewProps) {
   const router = useRouter();
-  const [items, setItems] = useState(initialItems);
+  // ✅ CRITIQUE : local state resets during render when props change (after router.refresh())
+  const [items, setItems] = useSyncedState(initialItems);
   const [isFormOpen, setIsFormOpen] = useState(false);
   const [editingItem, setEditingItem] = useState<FeatureDTO | null>(null);
-
-  // ✅ CRITIQUE : Sync local state when props change (after router.refresh())
-  useEffect(() => {
-    setItems(initialItems);
-  }, [initialItems]);
 
   // ✅ DELETE : Appel direct Server Action + router.refresh()
   const handleDelete = useCallback(async (id: bigint) => {
@@ -456,24 +453,37 @@ export async function createFeature(input) {
 }
 ```
 
-### ❌ Erreur 2 : Pas de `useEffect` pour sync état/props
+### ❌ Erreur 2 : Pas de synchronisation état/props (ou via `useEffect`)
 
 ```typescript
-// ❌ INCORRECT
+// ❌ INCORRECT : items ne sera JAMAIS mis à jour après router.refresh()
 export function View({ initialItems }) {
   const [items, setItems] = useState(initialItems);
-  // ❌ items ne sera JAMAIS mis à jour après router.refresh()
 }
 
-// ✅ CORRECT
+// ❌ INCORRECT : setState dans un effet → rendu en cascade avec données périmées
+// (React Compiler : react-hooks/set-state-in-effect)
 export function View({ initialItems }) {
   const [items, setItems] = useState(initialItems);
-  
   useEffect(() => {
     setItems(initialItems);
   }, [initialItems]);
 }
+
+// ✅ CORRECT : reset pendant le rendu
+export function View({ initialItems }) {
+  const [items, setItems] = useSyncedState(initialItems);
+}
+
+// ✅ CORRECT : pas de mutation locale → lire la prop directement
+export function View({ initialItems }) {
+  const items = initialItems;
+}
 ```
+
+> Dans les formulaires React Hook Form, utiliser `useWatch({ control: form.control, name })`
+> plutôt que `form.watch()` (incompatible avec la mémoïsation du React Compiler), et dériver
+> les valeurs calculées (ex. avertissements) pendant le rendu plutôt que via `useState` + `useEffect`.
 
 ### ❌ Erreur 3 : Fetch API pour l'édition
 
@@ -487,7 +497,7 @@ const handleEdit = async (item) => {
 
 // ✅ CORRECT : Utiliser données déjà présentes
 const handleEdit = (item) => {
-  setEditingItem(item); // Données fraîches grâce au useEffect
+  setEditingItem(item); // Données fraîches grâce à useSyncedState
 };
 ```
 
@@ -556,8 +566,8 @@ Pour chaque nouveau CRUD, vérifier :
 
 ### Client Component View
 
-- [ ] `useState(initialProps)` pour l'état local
-- [ ] `useEffect(() => setState(props), [props])` pour sync
+- [ ] `useSyncedState(initialProps)` pour l'état local synchronisé (ou lecture directe des props si pas de mutation locale)
+- [ ] Aucun `useEffect(() => setState(props), [props])`
 - [ ] Handlers appellent Server Actions directement
 - [ ] `router.refresh()` après succès
 - [ ] `handleEdit` utilise données locales (pas fetch)
@@ -597,5 +607,6 @@ Pour chaque nouveau CRUD, vérifier :
 
 | Version | Date | Changements |
 |---------|------|-------------|
+| 1.2 | 2026-11-30 | Remplacement du sync `useEffect` par `useSyncedState`, `useWatch` au lieu de `form.watch()` (React Compiler) |
 | 1.1 | 2025-11-27 | Ajout règle schémas UI séparés (bigint→number), règle split composants (<300 lignes), erreurs 5-6, checklist étendue |
 | 1.0 | 2025-11 | Version initiale |

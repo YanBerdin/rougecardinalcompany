@@ -3,6 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { HeroView } from "./HeroView";
 import { HeroSlide } from "./types";
+import { usePrefersReducedMotion } from "@/lib/hooks/use-prefers-reduced-motion";
 import {
   AUTO_PLAY_INTERVAL_MS,
   PAUSE_AFTER_INTERACTION_MS,
@@ -10,7 +11,7 @@ import {
 } from "./constants";
 
 export function HeroClient({ initialSlides }: { initialSlides: HeroSlide[] }) {
-  const [slides, setSlides] = useState<HeroSlide[]>(initialSlides);
+  const slides = initialSlides;
   const [currentSlide, setCurrentSlide] = useState(0);
   const [isAutoPlaying, setIsAutoPlaying] = useState(true);
   const touchStartX = useRef<number>(0);
@@ -20,27 +21,17 @@ export function HeroClient({ initialSlides }: { initialSlides: HeroSlide[] }) {
   /** Vrai quand l'utilisateur a explicitement pausé via le bouton — l'auto-reprise est désactivée. */
   const isPermanentlyPaused = useRef(false);
 
-  // Synchronisation si initialSlides change (streaming/rerender)
-  useEffect(() => {
-    setSlides(initialSlides);
-  }, [initialSlides]);
-
   // Respecter prefers-reduced-motion : stoppe l'auto-play si activé
+  const prefersReducedMotion = usePrefersReducedMotion();
+  const [previousReducedMotion, setPreviousReducedMotion] = useState(false);
+  if (prefersReducedMotion !== previousReducedMotion) {
+    setPreviousReducedMotion(prefersReducedMotion);
+    if (prefersReducedMotion) setIsAutoPlaying(false);
+  }
+
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
-    if (mediaQuery.matches) {
-      setIsAutoPlaying(false);
-      isPermanentlyPaused.current = true;
-    }
-    const handler = (event: MediaQueryListEvent) => {
-      if (event.matches) {
-        setIsAutoPlaying(false);
-        isPermanentlyPaused.current = true;
-      }
-    };
-    mediaQuery.addEventListener("change", handler);
-    return () => mediaQuery.removeEventListener("change", handler);
-  }, []);
+    if (prefersReducedMotion) isPermanentlyPaused.current = true;
+  }, [prefersReducedMotion]);
 
   const nextSlide = useCallback(() => {
     setCurrentSlide((prev) => (prev + 1) % Math.max(1, slides.length));

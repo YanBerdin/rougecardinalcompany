@@ -1,8 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
+import { useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -59,7 +59,12 @@ export function PressReleaseEditForm({ release, spectacles = [], evenements = []
     );
 
     // Pattern 2: Progressive warning state
-    const [showPublicWarning, setShowPublicWarning] = useState(false);
+    const [isPublic, imageUrl, imageMediaId] = useWatch({
+        control: form.control,
+        name: ["public", "image_url", "image_media_id"],
+    });
+    const showPublicWarning =
+        Boolean(isPublic) && !imageUrl && !imageMediaId && isImageValidated !== true;
 
     const handleAutoCreate = useCallback(async (payload: PressReleaseAutoSavePayload) => {
         return createPressReleaseAction(payload);
@@ -83,20 +88,6 @@ export function PressReleaseEditForm({ release, spectacles = [], evenements = []
         onUpdate: handleAutoUpdate,
         buildDraftPayload: cleanPressReleaseFormData,
     });
-
-    // Pattern 2: Progressive validation logic
-    useEffect(() => {
-        const subscription = form.watch((value) => {
-            const { public: isPublic, image_url, image_media_id } = value;
-
-            if (isPublic && !image_url && !image_media_id && isImageValidated !== true) {
-                setShowPublicWarning(true);
-            } else {
-                setShowPublicWarning(false);
-            }
-        });
-        return () => subscription.unsubscribe();
-    }, [form, isImageValidated]);
 
     const onSubmit = async (data: PressReleaseFormValues) => {
         // Pattern 1: Image validation gate
