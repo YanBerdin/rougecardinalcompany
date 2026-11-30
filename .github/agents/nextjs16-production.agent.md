@@ -7,23 +7,23 @@ tools:
 - execute
 - read
 - agent
-- browser
-- vscode.mermaid-markdown-features
 - edit
 - search
 - web
-- 'pencil/*'
+- 'github/*'
 - 'chrome-devtools/*'
 - 'context7/*'
-- 'gemini-design-mcp/*'
-- 'github/*'
+- 'firecrawl-mcp/*'
 - 'next-devtools/*'
 - 'playwright/*'
-- 'sentry/*'
 - 'shadcn/*'
-- 'stitch/*'
 - 'supabase/*'
+- 'supabase-rcc-client/*'
+- browser
+- 'gitkraken/*'
 - todo
+
+user-invocable: true
 ---
 
 # Expert Next.js 16 Developer (Production Edition)

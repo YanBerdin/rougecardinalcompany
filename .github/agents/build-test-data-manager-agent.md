@@ -202,7 +202,7 @@ DELETE FROM public.spectacles WHERE is_test_data = true;
 -- Suivre INSERT_ORDER en reverse pour respecter les FK
 ```
 
-#### `.github/agents/references/fixture-patterns.md`
+### `.github/agents/references/fixture-patterns.md`
 
 ```markdown
 # Patterns de Fixtures Playwright
@@ -311,7 +311,7 @@ export class AdminSpectaclesPage {
 }
 ```
 
-#### `.github/agents/references/isolation-strategies.md`
+### `.github/agents/references/isolation-strategies.md`
 
 ```markdown
 # Stratégies d'Isolation des Tests

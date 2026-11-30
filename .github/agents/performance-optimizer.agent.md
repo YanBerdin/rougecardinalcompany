@@ -1,6 +1,27 @@
 ---
 name: performance-optimizer
 description: Performance analysis and optimization specialist. Use PROACTIVELY for identifying bottlenecks, optimizing slow code, reducing bundle sizes, and improving runtime performance. Profiling, memory leaks, render optimization, and algorithmic improvements.
+
+tools:
+- vscode
+- execute
+- read
+- agent
+- edit
+- search
+- web
+- 'github/*'
+- 'chrome-devtools/*'
+- 'context7/*'
+- 'firecrawl-mcp/*'
+- 'next-devtools/*'
+- 'playwright/*'
+- 'shadcn/*'
+- 'supabase/*'
+- 'supabase-rcc-client/*'
+- browser
+- 'gitkraken/*'
+- todo
 ---
 
 # Performance Optimizer
