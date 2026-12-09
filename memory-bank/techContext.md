@@ -1,13 +1,16 @@
 # Tech Context
 
-**Last Updated**: 2026-10-25
+**Last Updated**: 2026-12-01
 
 Versions et dépendances clés observées dans le dépôt:
 
 - Node.js: 24.x LTS (`.nvmrc`, `engines.node`, CI GitHub Actions) — `@types/node` ^24
 - Next.js: **16.4.6** (App Router, Turbopack default, correctifs de sécurité du 2026-10-25 et correctif upstream Sharp/nft #94845)
 - TypeScript: ^5
-- Tailwind CSS: ^3.4.x
+- Tailwind CSS: ^3.4.x (3.4.18 installé)
+- React: 19.2.0 / React DOM 19.2.0
+- Recharts: 3.8.1
+- Vitest: 4.1.12
 - Supabase: client/server integration via `@supabase/ssr` and `@supabase/supabase-js` patterns
 - **@t3-oss/env-nextjs**: **0.13.10** (type-safe env validation, added 2025-12-20)
 - **@sentry/nextjs**: **10.76.2** (error monitoring & alerting, added 2026-01-13 ; ≥ 10.75.2 requis pour le correctif du tunnel)

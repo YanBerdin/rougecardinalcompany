@@ -24,20 +24,21 @@ Plateforme web officielle de la compagnie de théâtre Rouge Cardinal : vitrine 
 
 | Couche | Technologie | Version |
 | -------- | ------------- | --------- |
-| **Framework** | Next.js (App Router, Turbopack) | 16.3.0 |
+| **Framework** | Next.js (App Router, Turbopack) | 16.4.6 |
 | **Runtime** | React + React DOM | 19.2.0 |
 | **Langage** | TypeScript (strict mode) | 5.x |
-| **UI** | Tailwind CSS + shadcn/ui (Radix) | 3.4.1 |
+| **UI** | Tailwind CSS + shadcn/ui (Radix) | 3.4.18 |
 | **Base de données** | Supabase PostgreSQL | 17.6.1.063 |
 | **Auth** | Supabase Auth — `getClaims()` ~2-5ms | @supabase/ssr |
-| **Validation** | Zod | 4.1.12 |
+| **Validation** | Zod | 4.6.7 |
 | **Email** | React Email + Resend SDK | 6.1.2 |
 | **Formulaires** | react-hook-form + @hookform/resolvers | 7.65.0 |
-| **Monitoring** | Sentry (client + server + edge) | 10.40.0 |
+| **Monitoring** | Sentry (client + server + edge) | 10.76.2 |
 | **Env** | T3 Env (@t3-oss/env-nextjs) | 0.13.10 |
-| **Images** | Sharp (thumbnails 300×300 JPEG) | 0.35.3 |
+| **Images** | Sharp (thumbnails 300×300 JPEG) | 0.35.5 |
+| **Graphiques** | Recharts | 3.8.1 |
 | **DnD** | @dnd-kit/core + @dnd-kit/sortable | — |
-| **Tests** | Vitest + Playwright | 4.1.11 + 1.57.0 |
+| **Tests** | Vitest + Playwright | 4.1.12 + 1.57.0 |
 | **Package manager** | pnpm | 9+ |
 
 **Extensions PostgreSQL actives :** `pgcrypto`, `pg_trgm`, `unaccent`, `citext`
@@ -87,6 +88,8 @@ flowchart LR
 - DAL serveur, Server Actions et Route Handlers spécialisés
 - Schéma Supabase déclaratif, migrations versionnées et RLS
 - Tests Vitest unitaires et d'intégration, plus suites E2E Playwright
+
+![runtime architecture](/public/runtime-architecture.png)
 
 ---
 
@@ -148,7 +151,7 @@ Les tables critiques sont suivies avec une rétention automatique à 90 jours (R
 
 ### Prérequis
 
-- Node.js 22 LTS
+- Node.js 24 LTS
 - pnpm 9+
 - Supabase CLI (pour les migrations locales)
 - Un projet Supabase configuré
@@ -273,7 +276,7 @@ pnpm dlx supabase functions deploy <function-name>
 | CI/CD (GitHub Actions : tests, lint, déploiement) | ✅ Complet |
 | Audit trail protégé en base avec traçabilité des actions administratives | ✅ Complet |
 | Optimisation de l’authentification JWT réduisant le temps de validation de ~300 ms à 2–5 ms grâce à `getClaims()` de Supabase Auth, améliorant significativement les performances globales de l'application | ✅ Complet |
-| Tests unitaires Vitest | ✅ 159/159 validés localement |
+| Tests unitaires Vitest | ✅ 164/164 validés localement |
 | Tests d'intégration RLS/audit | ✅ 81/81 validés localement |
 | Tests E2E Playwright | 🔄 Public, auth et permissions validés ; admin/cross à confirmer en CI |
 | Déploiement production | ✅ Complet |
