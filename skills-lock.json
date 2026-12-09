@@ -1,118 +1,132 @@
 {
-  "version": 2,
   "skills": {
     "agent-browser": {
+      "computedHash": "",
       "source": "vercel-labs/agent-browser",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "animejs": {
-      "source": "heygen-com/hyperframes",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/animejs/SKILL.md",
-      "computedHash": ""
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
+    },
+    "archify": {
+      "computedHash": "f0f65e8bb367133730a97ce6c1b798e9919ec636b4b8619c32caf0f4a644eace",
+      "source": "archify.si",
+      "sourceType": "well-known",
+      "sourceUrl": "https://archify.si",
+      "wellKnownDigest": "sha256:4a17373c724aec1ee821e07f3516941d7c378639f82d75253091805aee0e1877"
+    },
+    "archify-pr": {
+      "computedHash": "0cb5490cddf71ae0297b72a048068189190d6e67c2dcd2b54916edfee564ab19",
+      "source": "archify.si",
+      "sourceType": "well-known",
+      "sourceUrl": "https://archify.si",
+      "wellKnownDigest": "sha256:d0e4ef9eabb6d74a5fca4bb50182e5acbc61019b2c5636cd930bf53b127f5422"
     },
     "contribute-catalog": {
-      "source": "heygen-com/hyperframes",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/contribute-catalog/SKILL.md",
-      "computedHash": ""
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
     },
     "css-animations": {
-      "source": "heygen-com/hyperframes",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/css-animations/SKILL.md",
-      "computedHash": ""
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
     },
     "gsap": {
-      "source": "heygen-com/hyperframes",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/gsap/SKILL.md",
-      "computedHash": ""
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
     },
     "huashu-design": {
-      "source": "pcornelissen/huashu-design-en",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "SKILL.md",
-      "computedHash": ""
+      "source": "pcornelissen/huashu-design-en",
+      "sourceType": "github"
     },
     "hyperframes": {
-      "source": "heygen-com/hyperframes",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/hyperframes/SKILL.md",
-      "computedHash": ""
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
     },
     "hyperframes-cli": {
-      "source": "heygen-com/hyperframes",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/hyperframes-cli/SKILL.md",
-      "computedHash": ""
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
     },
     "hyperframes-media": {
-      "source": "heygen-com/hyperframes",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/hyperframes-media/SKILL.md",
-      "computedHash": ""
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
     },
     "hyperframes-registry": {
-      "source": "heygen-com/hyperframes",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/hyperframes-registry/SKILL.md",
-      "computedHash": ""
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
     },
     "impeccable": {
-      "source": "pbakaus/impeccable",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": ".agents/skills/impeccable/SKILL.md",
-      "computedHash": ""
+      "source": "pbakaus/impeccable",
+      "sourceType": "github"
     },
     "lottie": {
-      "source": "heygen-com/hyperframes",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/lottie/SKILL.md",
-      "computedHash": ""
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
     },
     "tailwind": {
-      "source": "heygen-com/hyperframes",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/tailwind/SKILL.md",
-      "computedHash": ""
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
     },
     "teach": {
-      "source": "mattpocock/skills",
       "commit": "adadb05629fd2a12717e1db6b4aa698116b6c3c9",
-      "sourceType": "github",
+      "computedHash": "31bb3eed09dd2787e290e933def99fbf7d65044a29119c224af47c01404ab228",
       "skillPath": "skills/productivity/teach/SKILL.md",
-      "computedHash": "31bb3eed09dd2787e290e933def99fbf7d65044a29119c224af47c01404ab228"
+      "source": "mattpocock/skills",
+      "sourceType": "github"
     },
     "three": {
-      "source": "heygen-com/hyperframes",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/three/SKILL.md",
-      "computedHash": ""
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
     },
     "typegpu": {
-      "source": "heygen-com/hyperframes",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/typegpu/SKILL.md",
-      "computedHash": ""
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
     },
     "ui-ux-pro-max": {
+      "computedHash": "",
       "source": "nextlevelbuilder/ui-ux-pro-max-skill",
-      "sourceType": "github",
-      "computedHash": ""
+      "sourceType": "github"
     },
     "waapi": {
-      "source": "heygen-com/hyperframes",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/waapi/SKILL.md",
-      "computedHash": ""
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
     },
     "website-to-hyperframes": {
-      "source": "heygen-com/hyperframes",
-      "sourceType": "github",
+      "computedHash": "",
       "skillPath": "skills/website-to-hyperframes/SKILL.md",
-      "computedHash": ""
+      "source": "heygen-com/hyperframes",
+      "sourceType": "github"
     }
-  }
+  },
+  "version": 2
 }
