@@ -35,6 +35,13 @@ Ce fichier synthétise l’état des tâches récentes. Les comptes rendus déta
 
 ## En cours
 
+### TASK116 — Région des fonctions Vercel
+
+- **Statut :** en cours (2026-12-11).
+- **Fait :** `vercel.json` avec `"regions": ["dub1"]` (Supabase en `eu-west-1`, fonctions jusqu'ici en `iad1`).
+- **Reste à faire :** déployer, vérifier la région et la durée de rendu de `/`.
+- **Détails :** [TASK116](tasks/TASK116-vercel-function-region-dub1.md)
+
 ### TASK115 — Volume de logs Supabase
 
 - **Statut :** en cours (2026-12-11), 55 %. Moniteur redirigé, −99,8 % sur la première heure.

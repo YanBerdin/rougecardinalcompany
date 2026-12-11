@@ -165,6 +165,7 @@ Outils et commandes utiles:
 
 ### Déploiement
 
+- **Région des fonctions** : `dub1` (Dublin) via `vercel.json`, alignée sur Supabase `eu-west-1` (Irlande). Ne pas revenir au défaut `iad1` (TASK116)
 - **Plateforme**: Vercel
 - **CI/CD**: GitHub Actions
 - **Environnements**: Development, Staging, Production
