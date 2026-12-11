@@ -6,6 +6,12 @@ Ce fichier est un tableau de bord opérationnel. L’historique détaillé est c
 
 ## Incident récent
 
+### Audit des dépendances (2026-12-11)
+
+- **Statut :** terminé ; `pnpm audit` passait de 6 vulnérabilités (1 critique, 3 hautes) à 0.
+- **Correctif :** `pnpm.overrides` de `package.json` : `ws` ≥ 8.23.0, `minimatch` ≥ 11.0.10, `cross-spawn` ≥ 7.1.1, `terser` ≥ 5.51.3 (tous transitifs : `eslint`, `supabase-js`, `vite`).
+- **Vérifié :** `pnpm audit`, type-check, lint. Tests unitaires ok.
+
 ### TASK116 — Région des fonctions Vercel (2026-12-11)
 
 - **Statut :** en cours ; `vercel.json` ajouté (`"regions": ["dub1"]`).

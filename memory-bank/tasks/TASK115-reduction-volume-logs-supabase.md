@@ -131,3 +131,4 @@ Pour détecter la régularité : grouper par minute (`timestamp_trunc(timestamp,
 - Région Supabase confirmée : **`eu-west-1` (Irlande)**. Les fonctions Vercel tournent en `iad1` (Washington) : chaque requête PostgREST traverse l'Atlantique (~70-80 ms d'aller-retour, ×17 sur la home). Piste : passer la région des fonctions Vercel en `dub1` (Dublin). Hors périmètre logs : traité dans [TASK116](TASK116-vercel-function-region-dub1.md).
 - Sentry plan Free : un seul moniteur d'uptime, donc pas de second moniteur sur `/` pour surveiller la base.
 - Création de TASK116 (région des fonctions Vercel en `dub1`, `vercel.json`).
+- Hors périmètre : `pnpm audit` (6 vulnérabilités transitives) corrigé par des `pnpm.overrides` (`ws`, `minimatch`, `cross-spawn`, `terser`) ; audit à 0, type-check et lint OK.
