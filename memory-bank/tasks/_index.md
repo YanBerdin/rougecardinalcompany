@@ -33,7 +33,7 @@
 
 ## En Cours
 
-- `TASK116` Région des fonctions Vercel alignée sur Supabase — **EN COURS 🔄 2026-12-11** — fonctions en `iad1` (Washington) alors que Supabase est en `eu-west-1` (Irlande) : 17 allers-retours transatlantiques par rendu de la home (médiane 1,5 s). `vercel.json` ajouté avec `"regions": ["dub1"]`. Reste : déployer, vérifier la région et la durée de rendu dans les logs Vercel. Voir `memory-bank/tasks/TASK116-vercel-function-region-dub1.md`
+- `TASK116` Région des fonctions Vercel alignée sur Supabase — **EN COURS 🔄 2026-12-11** — fonctions en `iad1` (Washington) alors que Supabase est en `eu-west-1` (Irlande) : 17 allers-retours transatlantiques par rendu de la home (médiane 1,5 s). `vercel.json` (`"regions": ["dub1"]`) déployé, région `dub1` confirmée, TTFB de la home ~0,5 s à chaud. Reste : `durationMs` Vercel et vérification de non-régression. Voir `memory-bank/tasks/TASK116-vercel-function-region-dub1.md`
 
 - `TASK115` Réduction du volume de logs Supabase — **EN COURS 🔄 2026-12-11** — 84 % du quota Log Ingestion (plan Free) consommés par Sentry Uptime Monitoring : `GET /` toutes les 60 s sur une home en `force-dynamic`, soit 17 requêtes PostgREST par rendu (~24 500/jour). Sonde `/api/health` déployée et moniteur Sentry redirigé : −99,8 % sur la première heure. Reste : mesure 24 h, puis cache des lectures publiques (client anonyme sans cookies, toggles groupés). Voir `memory-bank/tasks/TASK115-reduction-volume-logs-supabase.md`
 
