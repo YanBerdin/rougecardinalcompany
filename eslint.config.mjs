@@ -13,10 +13,13 @@ const eslintConfig = [
       "test-results/**",
       "next-env.d.ts",
       "**/*.md",
+      ".github/skills/**",
+      ".archify/**",
     ],
   },
   ...nextConfig,
   {
+    files: ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"],
     rules: {
       // eslint-plugin-react-hooks 7.1 made this an error; the CRUD pattern syncs props to state in effects by design.
       "react-hooks/set-state-in-effect": "warn",
