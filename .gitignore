@@ -75,3 +75,6 @@ public/hero-theatre-loop.mp4
 
 # VSCode settings
 .vscode/mcp.json
+
+# Archify generated artifacts
+.archify/
