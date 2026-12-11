@@ -33,7 +33,7 @@
 
 ## En Cours
 
-- `TASK115` Réduction du volume de logs Supabase — **EN COURS 🔄 2026-12-11** — 84 % du quota Log Ingestion (plan Free) consommés par Sentry Uptime Monitoring : `GET /` toutes les 60 s sur une home en `force-dynamic`, soit 17 requêtes PostgREST par rendu (~24 500/jour). Sonde `/api/health` créée (sans Supabase, hors middleware). Reste : déployer, rediriger le moniteur Sentry, puis cache des lectures publiques (client anonyme sans cookies, toggles groupés). Voir `memory-bank/tasks/TASK115-reduction-volume-logs-supabase.md`
+- `TASK115` Réduction du volume de logs Supabase — **EN COURS 🔄 2026-12-11** — 84 % du quota Log Ingestion (plan Free) consommés par Sentry Uptime Monitoring : `GET /` toutes les 60 s sur une home en `force-dynamic`, soit 17 requêtes PostgREST par rendu (~24 500/jour). Sonde `/api/health` déployée et moniteur Sentry redirigé : −99,8 % sur la première heure. Reste : mesure 24 h, puis cache des lectures publiques (client anonyme sans cookies, toggles groupés). Voir `memory-bank/tasks/TASK115-reduction-volume-logs-supabase.md`
 
 - `TASK110` Fuite des jetons de session dans les logs du middleware — **EN COURS 🔄 2026-10-28** — `supabase/middleware.ts` écrivait l'en-tête `cookie` complet (access + refresh tokens) dans les logs à chaque requête. Blocs de diagnostic commentés, nettoyage Sentry serveur + edge (`lib/sentry/scrub-sensitive.ts`), règle ESLint `no-console` (bloquante sur le code d'auth), checklist OWASP complétée. Reste : invalidation des sessions admin et vérifications dans les dashboards. Voir `memory-bank/tasks/TASK110-sessionTokensLeakInLogs.md`
 
