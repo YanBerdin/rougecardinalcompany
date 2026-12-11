@@ -35,11 +35,18 @@ Ce fichier synthétise l’état des tâches récentes. Les comptes rendus déta
 
 ## En cours
 
+### TASK116 — Région des fonctions Vercel
+
+- **Statut :** en cours (2026-12-11).
+- **Fait :** `vercel.json` avec `"regions": ["dub1"]` (Supabase en `eu-west-1`, fonctions jusqu'ici en `iad1`).
+- **Reste à faire :** déployer, vérifier la région et la durée de rendu de `/`.
+- **Détails :** [TASK116](tasks/TASK116-vercel-function-region-dub1.md)
+
 ### TASK115 — Volume de logs Supabase
 
-- **Statut :** en cours (2026-12-11), 40 %.
+- **Statut :** en cours (2026-12-11), 55 %. Moniteur redirigé, −99,8 % sur la première heure.
 - **Fait :** cause trouvée (Sentry Uptime Monitoring sur `/` toutes les 60 s, home en `force-dynamic` → 17 requêtes PostgREST par check) ; sonde `/api/health` sans accès base, hors middleware, testée.
-- **Reste à faire :** rediriger le moniteur Sentry vers `/api/health` ; mesure 24 h puis 30 j (objectif < 0,3 Go) ; cache des lectures publiques via un client anonyme sans cookies ; toggles groupés.
+- **Reste à faire :** mesure 24 h puis 30 j (objectif < 0,3 Go) ; cache des lectures publiques via un client anonyme sans cookies ; toggles groupés.
 - **Détails :** [TASK115](tasks/TASK115-reduction-volume-logs-supabase.md)
 
 ### TASK110 — Jetons de session dans les logs

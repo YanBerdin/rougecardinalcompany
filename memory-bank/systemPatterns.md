@@ -425,7 +425,7 @@ export function captureWithContext(
 
 - Le moniteur Sentry Uptime vise **`/api/health`**, jamais une page publique. La home et `/agenda`, `/presse`, `/compagnie` sont en `force-dynamic` : chaque check sur `/` déclenchait 17 requêtes PostgREST, ce qui consommait 84 % du quota de logs Supabase (plan Free).
 - `app/api/health/route.ts` : `GET`/`HEAD` → 200, `Cache-Control: no-store`, `force-dynamic` (on teste la fonction, pas le CDN). Aucun appel Supabase, aucun cookie. La route est exclue du matcher de `proxy.ts`.
-- Limite : la sonde ne détecte pas une panne Supabase. Pour surveiller la base, ajouter un second moniteur sur `/` avec un intervalle long (30 à 60 min).
+- Limite : la sonde ne détecte pas une panne Supabase. Le plan Free de Sentry n'autorise qu'un moniteur d'uptime ; une panne base reste visible via les erreurs DAL remontées à Sentry.
 - Règle : toute nouvelle sonde automatique (uptime, cron, CI) doit viser une route sans accès base, ou une page mise en cache.
 
 ### JSON Operator Safe Field Access Pattern (Jan 2026)

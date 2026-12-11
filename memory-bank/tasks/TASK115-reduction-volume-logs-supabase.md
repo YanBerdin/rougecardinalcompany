@@ -49,7 +49,8 @@ Export Logs Explorer (source API Gateway / edge_logs), 1 000 lignes, 22h41 → 2
 2. **Quick win : source des appels externes (prioritaire)**
    - Sentry → Alerts → Uptime Monitors : passer l'intervalle de 1 min à 5 min ou plus, **ou** viser un endpoint léger sans accès base.
    - `/api/health` **créé le 2026-12-11** (`app/api/health/route.ts`) : `GET` → `{ status: "ok" }` et `HEAD` → `200`, `Cache-Control: no-store`, `force-dynamic` pour exercer la fonction, sans Supabase. Exclu du matcher de `proxy.ts` (pas de `getClaims`). Test : `__tests__/api/health.test.ts`.
-   - **Reste à faire dans Sentry** : changer l'URL du moniteur en `https://compagnie-rouge-cardinal.fr/api/health` après déploiement sur `master`.
+   - **Fait le 2026-12-11** : déployé sur `master` (`3ff84ae8`), moniteur Sentry redirigé vers `https://compagnie-rouge-cardinal.fr/api/health`.
+   - **Surveillance de la base** : le plan Free de Sentry ne permet qu'un seul moniteur d'uptime, donc pas de second moniteur sur `/`. Une panne Supabase n'est plus détectée par l'uptime ; elle reste visible via les erreurs DAL remontées à Sentry quand un visiteur charge une page.
    - Effet attendu : 1 min → 5 min = −80 % ; `/api/health` = environ −100 % du volume généré par le moniteur.
 3. **Cache des lectures publiques (prérequis)**
    - Créer un client Supabase anonyme sans cookies (ex. `supabase/public.ts`), réservé aux lectures publiques soumises à la RLS `anon`.
@@ -70,7 +71,7 @@ Export Logs Explorer (source API Gateway / edge_logs), 1 000 lignes, 22h41 → 2
 - [x] Source des visites toutes les minutes identifiée et documentée (Sentry Uptime Monitoring)
 - [ ] Rendu de la home : moins de 12 requêtes PostgREST lorsque le cache est froid, 0 lorsqu'il est chaud
 - [ ] Modifier un toggle ou un contenu en admin met à jour le site public immédiatement (pas de régression de fraîcheur)
-- [ ] Volume API Gateway mesuré en baisse d'au moins 90 %
+- [x] Volume API Gateway mesuré en baisse d'au moins 90 % (60 min après la bascule : 2 lignes contre ~1 020/h avant, soit −99,8 %. Mesure 24 h à confirmer)
 - [ ] Documentation mise à jour (`systemPatterns.md`, section cache/toggles)
 
 ## Requêtes utiles (Logs Explorer)
@@ -103,18 +104,18 @@ Pour détecter la régularité : grouper par minute (`timestamp_trunc(timestamp,
 
 ## Progress Tracking
 
-**Overall Status:** In Progress - 40 %
+**Overall Status:** In Progress - 55 %
 
 | ID | Description | Status | Updated | Notes |
 | --- | --- | --- | --- | --- |
 | 1.1 | Identifier la source des visites régulières sur `/` | Complete | 2026-12-11 | `SentryUptimeBot/1.0`, `GET /` toutes les 60 s (export Vercel) |
 | 1.2 | Auditer `revalidate`/`dynamic` des pages publiques | Complete | 2026-12-11 | `/`, `/agenda`, `/presse`, `/compagnie` en `force-dynamic` ; `/spectacles*` en `revalidate = 60` |
 | 1.3 | Auditer la lecture des toggles | Complete | 2026-12-11 | 6 requêtes par rendu, `React.cache()` seul, client à cookies ; `display_toggle_home_team` absent de `pathMap` |
-| 2.1 | Espacer / rediriger le moniteur (ou les scripts) | In Progress | 2026-12-11 | `/api/health` créé ; reste à déployer puis à changer l'URL du moniteur dans Sentry |
+| 2.1 | Espacer / rediriger le moniteur (ou les scripts) | Complete | 2026-12-11 | Déployé (`3ff84ae8`), moniteur Sentry sur `/api/health` |
 | 3.1 | Client Supabase anonyme sans cookies pour les lectures publiques | Not Started | 2026-12-11 | Prérequis à `unstable_cache` |
 | 3.2 | Retirer `force-dynamic` + cache taggé + `revalidateTag` admin | Not Started | 2026-12-11 | Rejouer ADM-CONFIG-003 (race `7347eb31`) |
 | 4.1 | `fetchAllDisplayToggles` + `unstable_cache` + tag | Not Started | 2026-12-11 | Couvre aussi `display_toggle_home_team` |
-| 5.1 | Mesure post-déploiement (24 h puis 30 j) | Not Started | 2026-12-11 | |
+| 5.1 | Mesure post-déploiement (24 h puis 30 j) | In Progress | 2026-12-11 | 1 h : 2 lignes (healthchecks infra Supabase). Reste 24 h et 30 j |
 
 ## Progress Log
 
@@ -125,3 +126,8 @@ Pour détecter la régularité : grouper par minute (`timestamp_trunc(timestamp,
 - Export Vercel sur `/` (`rougecardinalcompany-log-export-2026-12-11T18-28-28.csv`, 18:00 → 18:27 UTC) : 28 `GET /` de `SentryUptimeBot/1.0`, un par minute à :18, contre seulement 3 visites humaines sur la période. **H1 confirmée : Sentry Uptime Monitoring.** À noter aussi : la fonction s'exécute en `iad1` (US Est) alors que le middleware tourne en `fra1`, avec une durée médiane de 1,5 s par rendu. Vérifier la région du projet Supabase : si elle est en UE, la home fait 17 allers-retours transatlantiques par rendu (piste perf hors périmètre, à reporter dans une tâche dédiée si confirmé).
 - Plan Free : historique de logs limité à 7 jours, donc mesurer sur des fenêtres courtes et noter les résultats ici.
 - Création de `app/api/health/route.ts` (sonde sans accès base), exclusion du matcher `proxy.ts`, test unitaire `__tests__/api/health.test.ts`. `pnpm type-check`, lint et test OK. Reste à faire : déployer, puis changer l'URL du moniteur Sentry Uptime.
+- Déploiement (`3ff84ae8`), `/api/health` vérifié en production (`200`, `{"status":"ok"}`, `no-store`). Moniteur Sentry redirigé vers `/api/health`.
+- Export API Gateway des 60 dernières minutes (`supabase_logs (1).csv`) : **2 lignes seulement**, `GET /auth/v1/health` et `GET /rest-admin/v1/ready` (user-agent `@supabase-infra/mgmt-api`, healthchecks internes à Supabase). Avant : ~1 020 lignes/h. Baisse de 99,8 % sur la première heure.
+- Région Supabase confirmée : **`eu-west-1` (Irlande)**. Les fonctions Vercel tournent en `iad1` (Washington) : chaque requête PostgREST traverse l'Atlantique (~70-80 ms d'aller-retour, ×17 sur la home). Piste : passer la région des fonctions Vercel en `dub1` (Dublin). Hors périmètre logs : traité dans [TASK116](TASK116-vercel-function-region-dub1.md).
+- Sentry plan Free : un seul moniteur d'uptime, donc pas de second moniteur sur `/` pour surveiller la base.
+- Création de TASK116 (région des fonctions Vercel en `dub1`, `vercel.json`).
