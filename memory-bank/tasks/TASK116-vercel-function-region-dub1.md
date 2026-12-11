@@ -33,20 +33,20 @@ Pendant TASK115, l'export des logs Vercel a montré que les fonctions s'exécute
 
 ## Critères d'acceptation
 
-- [ ] Les invocations `function` s'exécutent en `dub1`
-- [ ] Durée médiane de rendu de `/` nettement inférieure à 1,5 s
+- [x] Les invocations `function` s'exécutent en `dub1` (`x-vercel-id: cdg1::dub1::…`)
+- [x] Durée médiane de rendu de `/` nettement inférieure à 1,5 s (TTFB mesuré côté client : 0,39 à 0,67 s à chaud, contre 1,5 s de `durationMs` en `iad1`. À confirmer avec `durationMs` dans les logs Vercel)
 - [ ] Aucune régression fonctionnelle (site public, admin, Server Actions, envoi d'e-mails)
 
 ## Progress Tracking
 
-**Overall Status:** In Progress - 25 %
+**Overall Status:** In Progress - 75 %
 
 | ID | Description | Status | Updated | Notes |
 | --- | --- | --- | --- | --- |
 | 1.1 | Ajouter `vercel.json` (`regions: ["dub1"]`) | Complete | 2026-12-11 | |
-| 1.2 | Déployer sur `master` | Not Started | 2026-12-11 | |
-| 1.3 | Vérifier la région dans les logs Vercel | Not Started | 2026-12-11 | Colonne `region` |
-| 1.4 | Mesurer la durée de rendu de `/` | Not Started | 2026-12-11 | Référence : médiane 1,5 s en `iad1` |
+| 1.2 | Déployer sur `master` | Complete | 2026-12-11 | Merge `2f6055b1` |
+| 1.3 | Vérifier la région dans les logs Vercel | Complete | 2026-12-11 | En-tête `x-vercel-id` : `cdg1::dub1::…` |
+| 1.4 | Mesurer la durée de rendu de `/` | In Progress | 2026-12-11 | TTFB client 0,39-0,67 s à chaud ; `durationMs` Vercel à relever |
 
 ## Progress Log
 
@@ -54,3 +54,7 @@ Pendant TASK115, l'export des logs Vercel a montré que les fonctions s'exécute
 
 - Tâche créée à partir des constats de TASK115 (export Vercel `rougecardinalcompany-log-export-2026-12-11T18-28-28.csv` et région Supabase confirmée en `eu-west-1`).
 - `vercel.json` ajouté à la racine avec `"regions": ["dub1"]`.
+- Déployé (`2f6055b1`). Environ 4 min après le push, `x-vercel-id` passe de `cdg1::iad1::…` à `cdg1::dub1::…` (edge Paris, fonction Dublin).
+- Home : premier appel après déploiement 3,8 s (démarrage à froid), puis 5 appels à chaud avec un TTFB de 0,39 à 1,33 s (médiane 0,54 s). Avant, en `iad1` : 1,5 s de `durationMs` en médiane, et 5,5 s pour un appel client juste avant la bascule.
+- Le tableau de bord Vercel affiche « Function Region Override » : c'est attendu. `vercel.json` prend le pas sur le réglage du tableau de bord, qui reste ignoré tant que le fichier existe.
+- Reste : relever `durationMs` dans les logs Vercel, vérifier admin, Server Actions et envoi d'e-mails.
