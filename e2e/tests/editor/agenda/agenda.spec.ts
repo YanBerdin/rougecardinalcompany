@@ -134,14 +134,17 @@ test.describe('Gestion Agenda', () => {
             nom: '[TEST] Lieu Public Agenda',
         });
 
-        // 2. Reload and create event
+        // 2. Reload and create event (public agenda only lists upcoming events)
+        const upcomingDate = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000)
+            .toISOString()
+            .slice(0, 10);
         await page.reload();
         await agendaPage.expectLoaded();
         await agendaPage.clickCreate();
 
         await agendaPage.fillForm({
             spectacle: spectacle.title,
-            dateDebut: '2026-12-01',
+            dateDebut: upcomingDate,
             startTime: '19:30',
             lieu: lieu.nom,
         });

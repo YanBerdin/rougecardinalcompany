@@ -1,10 +1,19 @@
 # Contexte actif
 
-**Dernière mise à jour :** 2026-11-30
+**Dernière mise à jour :** 2026-12-11
 
 Ce fichier est un tableau de bord opérationnel. L’historique détaillé est conservé dans [l’archive complète](archive/active-context/2026-08-20-before-compaction.md).
 
 ## Incident récent
+
+### TASK114 — Lint ESLint, E2E agenda et diagramme d'architecture (2026-12-11)
+
+- **Statut :** terminé ; `develop` poussé (sauf correctif E2E, commité avec cette mise à jour).
+- **Architecture :** diagramme Archify généré (`public/runtime-architecture.png`, intégré au README). `.archify/` (artefacts temporaires) ajouté à `.gitignore`.
+- **Lint :** `pnpm lint` plantait (`react-hooks` introuvable) : le bloc de règles de `eslint.config.mjs` n'avait pas de `files`. Ajout de `files: ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"]` et ignore de `.github/skills/**` et `.archify/**` (code vendored). Lint : 0 erreur.
+- **CI E2E :** `ADM-AGENDA-005` échouait car la date en dur `2026-12-01` était passée ; l'agenda public (`lib/dal/agenda.ts`) ne liste que les événements à venir. Le test utilise désormais J+30. Code applicatif inchangé. `ADM-AGENDA-002` garde une date passée (admin uniquement, sans impact).
+- **Règle :** pas de dates en dur dans les tests E2E qui vérifient une page publique.
+- **Reste :** merge `develop` → `master` demandé mais non exécuté.
 
 ### TASK113 — Avertissements React Compiler (2026-11-30)
 
