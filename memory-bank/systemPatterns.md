@@ -421,6 +421,13 @@ export function captureWithContext(
 - **Runbook** : `doc/sentry/incident-response-runbook.md`
 - **TASK** : `memory-bank/tasks/TASK051-error-monitoring-alerting.md`
 
+#### Uptime Monitoring (TASK115, Dec 2026)
+
+- Le moniteur Sentry Uptime vise **`/api/health`**, jamais une page publique. La home et `/agenda`, `/presse`, `/compagnie` sont en `force-dynamic` : chaque check sur `/` déclenchait 17 requêtes PostgREST, ce qui consommait 84 % du quota de logs Supabase (plan Free).
+- `app/api/health/route.ts` : `GET`/`HEAD` → 200, `Cache-Control: no-store`, `force-dynamic` (on teste la fonction, pas le CDN). Aucun appel Supabase, aucun cookie. La route est exclue du matcher de `proxy.ts`.
+- Limite : la sonde ne détecte pas une panne Supabase. Pour surveiller la base, ajouter un second moniteur sur `/` avec un intervalle long (30 à 60 min).
+- Règle : toute nouvelle sonde automatique (uptime, cron, CI) doit viser une route sans accès base, ou une page mise en cache.
+
 ### JSON Operator Safe Field Access Pattern (Jan 2026)
 
 **Pattern pour trigger functions génériques** supportant tables avec différentes colonnes de clé primaire (id, key, uuid).

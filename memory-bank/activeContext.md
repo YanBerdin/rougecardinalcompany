@@ -6,6 +6,16 @@ Ce fichier est un tableau de bord opérationnel. L’historique détaillé est c
 
 ## Incident récent
 
+### TASK115 — Volume de logs Supabase (2026-12-11)
+
+- **Statut :** en cours ; sonde `/api/health` livrée (`d55e08ff`), reste à rediriger le moniteur Sentry.
+- **Constat :** 0,841 Go sur 1 Go de Log Ingestion (plan Free) en 30 jours. API Gateway : 17 GET `node` par minute, sans interruption, toujours à la seconde :18.
+- **Cause :** Sentry Uptime Monitoring (`SentryUptimeBot/1.0`) appelle `GET /` toutes les 60 s. La home est en `force-dynamic` (commit `7347eb31`), donc chaque check fait un rendu complet : 17 requêtes PostgREST, ~24 500 par jour. Sur 27 min, 28 checks contre 3 visites humaines.
+- **Correctif :** `app/api/health/route.ts` (`GET` → `{ status: "ok" }`, `HEAD` → 200, `no-store`, sans Supabase ni cookies), exclue du matcher `proxy.ts`. Test `__tests__/api/health.test.ts`.
+- **Reste :** changer l'URL du moniteur Sentry en `/api/health` ; mesurer sur 24 h. Ensuite, client Supabase anonyme sans cookies pour mettre en cache les lectures publiques, toggles groupés, `display_toggle_home_team` absent de `pathMap`.
+- **À noter :** la fonction s'exécute en `iad1` (middleware en `fra1`), rendu médian 1,5 s. Région Supabase à vérifier.
+- **Référence :** [TASK115](./tasks/TASK115-reduction-volume-logs-supabase.md)
+
 ### TASK114 — Lint ESLint, E2E agenda et diagramme d'architecture (2026-12-11)
 
 - **Statut :** terminé ; `develop` poussé (sauf correctif E2E, commité avec cette mise à jour).
@@ -13,7 +23,7 @@ Ce fichier est un tableau de bord opérationnel. L’historique détaillé est c
 - **Lint :** `pnpm lint` plantait (`react-hooks` introuvable) : le bloc de règles de `eslint.config.mjs` n'avait pas de `files`. Ajout de `files: ["**/*.{js,jsx,mjs,ts,tsx,mts,cts}"]` et ignore de `.github/skills/**` et `.archify/**` (code vendored). Lint : 0 erreur.
 - **CI E2E :** `ADM-AGENDA-005` échouait car la date en dur `2026-12-01` était passée ; l'agenda public (`lib/dal/agenda.ts`) ne liste que les événements à venir. Le test utilise désormais J+30. Code applicatif inchangé. `ADM-AGENDA-002` garde une date passée (admin uniquement, sans impact).
 - **Règle :** pas de dates en dur dans les tests E2E qui vérifient une page publique.
-- **Reste :** merge `develop` → `master` demandé mais non exécuté.
+- **Merge :** `develop` → `master` effectué.
 
 ### TASK113 — Avertissements React Compiler (2026-11-30)
 
