@@ -45,8 +45,8 @@ Pendant TASK115, l'export des logs Vercel a montré que les fonctions s'exécute
 | --- | --- | --- | --- | --- |
 | 1.1 | Ajouter `vercel.json` (`regions: ["dub1"]`) | Complete | 2026-12-11 | |
 | 1.2 | Déployer sur `master` | Complete | 2026-12-11 | Merge `2f6055b1` |
-| 1.3 | Vérifier la région dans les logs Vercel | Complete | 2026-12-11 | En-tête `x-vercel-id` : `cdg1::dub1::…` |
-| 1.4 | Mesurer la durée de rendu de `/` | In Progress | 2026-12-11 | TTFB client 0,39-0,67 s à chaud ; `durationMs` Vercel à relever |
+| 1.3 | Vérifier la région dans les logs Vercel | Complete | 2026-12-12 | `x-vercel-id` `cdg1::dub1::…` + logs Vercel `functionRegion:dub1` (44 invocations / 30 min) |
+| 1.4 | Mesurer la durée de rendu de `/` | In Progress | 2026-12-12 | TTFB client 0,39-0,67 s à chaud ; `durationMs` absent de la copie JSONL, export CSV nécessaire |
 
 ## Progress Log
 
@@ -63,3 +63,5 @@ Pendant TASK115, l'export des logs Vercel a montré que les fonctions s'exécute
 
 - Export API Gateway Supabase du 2026-12-12 (14:56 → 21:34 UTC, après la bascule en `dub1`) : pas de signe de régression côté fonctions. `POST analytics_events` en `201` (Server Action `trackPageView`), `auth/v1/token` (refresh) en `200`, lectures publiques en `200`. Les `401` / `406` observés ne viennent pas de la région (voir TASK117).
 - Reste : relever `durationMs` dans les logs Vercel ; tester une action admin et l'envoi d'un e-mail.
+- Logs Vercel (copie JSONL du tableau de bord, filtre `functionRegion:dub1`, 21:40 → 22:10 UTC, déploiement `dpl_79QShfaQrBPDcCxT5T2KoADmeUuy`) : 44 invocations de fonctions, **toutes en `dub1`**. 30 × `GET /api/health` espacés d'exactement 60 s (moniteur Sentry, confirme aussi TASK115), 14 rendus de pages publiques (`/`, `/spectacles`, `/agenda`, `/compagnie`, `/presse`, `/contact`).
+- La copie JSONL ne contient ni `durationMs` ni `responseStatusCode` : pour mesurer la durée de rendu, utiliser l'export **CSV** des logs (comme `rougecardinalcompany-log-export-2026-12-11T18-28-28.csv`), filtré sur `requestPath:/`.

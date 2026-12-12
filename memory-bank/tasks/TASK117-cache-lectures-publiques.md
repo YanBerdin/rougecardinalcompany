@@ -17,6 +17,8 @@ Suite de [TASK115](TASK115-reduction-volume-logs-supabase.md). Le moniteur Sentr
 - `401` observé sur un toggle public, juste après un refresh de token : la lecture publique part avec le JWT (expiré) d'un admin connecté. Un client anonyme supprime ce cas.
 - `406` répétés sur `fetchSpectacleTicketUrl` (`lib/dal/spectacles.ts:130`) : `.single()` sans résultat → `PGRST116`. Déjà filtré côté code, mais bruit de logs.
 
+- **Hypothèse prefetch (à vérifier)** : logs Vercel du 2026-12-12 à 22:08:18 → 22:08:21, en 3 s, deux rendus de chacune des pages du menu (`/`, `/spectacles`, `/agenda`, `/compagnie`, `/presse`, `/contact`). Signature typique du prefetch des `<Link>` du header / footer (`components/layout/header.tsx`, `footer.tsx`, sans prop `prefetch`) sur des pages `force-dynamic` sans `loading.tsx` dans `(marketing)`. La rafale de 5 rendus de la home en 30 s dans les logs Supabase (16:27) va dans le même sens. Si confirmé, une seule visite déclenche plusieurs rendus complets, donc plusieurs fois 17 requêtes PostgREST.
+
 ## Thought Process
 
 - `cookies()` est interdit dans `unstable_cache` : il faut d'abord un **client Supabase anonyme sans cookies**, réservé aux lectures publiques et soumis à la RLS `anon`. Ne jamais l'utiliser pour des lectures admin ou des écritures.
@@ -31,6 +33,7 @@ Suite de [TASK115](TASK115-reduction-volume-logs-supabase.md). Le moniteur Sentr
 3. **DAL publiques de la home** (hero, about, partners, spectacles, évènements, presse, équipe, stats, footer) : client public + cache taggé par domaine. `revalidateTag` dans les Server Actions admin correspondantes.
 4. **Pages** : retirer `force-dynamic` de `/`, puis `/agenda`, `/presse`, `/compagnie`. Rejouer ADM-CONFIG-003.
 5. **Bruit de logs** : `.single()` → `.maybeSingle()` dans `fetchSpectacleTicketUrl`.
+5bis. **Prefetch** : vérifier dans DevTools (onglet Réseau, requêtes `_rsc`) et les logs Supabase si le prefetch des liens du menu déclenche les requêtes PostgREST. Si oui, le cache (étapes 2-4) suffit ; sinon, envisager `prefetch={false}` sur les liens vers les pages encore dynamiques.
 6. **Validation** : `pnpm type-check`, `pnpm lint`, `pnpm test:unit`, E2E `ADM-CONFIG-*` et `CROSS-PERF-001` ; export API Gateway avant / après.
 
 ## Critères d'acceptation
@@ -53,6 +56,7 @@ Suite de [TASK115](TASK115-reduction-volume-logs-supabase.md). Le moniteur Sentr
 | 3.1 | DAL publiques de la home en cache taggé | Not Started | 2026-12-12 | Ex-TASK115 3.2 |
 | 4.1 | Retirer `force-dynamic` des pages publiques | Not Started | 2026-12-12 | Rejouer ADM-CONFIG-003 |
 | 5.1 | `.maybeSingle()` dans `fetchSpectacleTicketUrl` | Not Started | 2026-12-12 | Bruit `406` |
+| 5.2 | Vérifier l'hypothèse prefetch des liens du menu | Not Started | 2026-12-12 | Rafales de rendus observées |
 | 6.1 | Validation + mesure | Not Started | 2026-12-12 | |
 
 ## Progress Log
@@ -60,3 +64,4 @@ Suite de [TASK115](TASK115-reduction-volume-logs-supabase.md). Le moniteur Sentr
 ### 2026-12-12
 
 - Tâche créée à la clôture de TASK115 : reprise des étapes 3.1, 3.2 et 4.1, et des anomalies `401` / `406` relevées dans l'export `supabase_logs (2).csv`.
+- Hypothèse prefetch ajoutée à partir des logs Vercel du 2026-12-12 (rafale de rendus de toutes les pages du menu en 3 s).
