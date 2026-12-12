@@ -6,7 +6,7 @@
 
 ## Original Request
 
-Suite de [TASK115](TASK115-reduction-volume-logs-supabase.md). Le moniteur Sentry n'appelle plus `/`, mais chaque vraie visite de la home déclenche toujours **17 requêtes PostgREST** (home en `force-dynamic`, aucun cache). Mettre en cache les lectures publiques pour réduire la charge Supabase, les logs restants et le temps de rendu, sans perdre la fraîcheur après une modification en admin.
+Suite de [TASK115](tasks-completed/TASK115-reduction-volume-logs-supabase.md). Le moniteur Sentry n'appelle plus `/`, mais chaque vraie visite de la home déclenche toujours **17 requêtes PostgREST** (home en `force-dynamic`, aucun cache). Mettre en cache les lectures publiques pour réduire la charge Supabase, les logs restants et le temps de rendu, sans perdre la fraîcheur après une modification en admin.
 
 ## Constat
 

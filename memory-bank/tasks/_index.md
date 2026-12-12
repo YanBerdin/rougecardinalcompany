@@ -2,9 +2,9 @@
 
 ## Completed
 
-- `TASK115` Réduction du volume de logs Supabase — **COMPLÈTE ✅ 2026-12-12** — cause : Sentry Uptime Monitoring sur `/` toutes les 60 s, home en `force-dynamic` → 17 requêtes PostgREST par check (~24 500/jour, 84 % du quota Free). Sonde `/api/health` sans accès base, moniteur redirigé : −93 % mesuré sur 6 h 38 (trafic réel seul). Étapes cache transférées à TASK117. Voir `memory-bank/tasks/TASK115-reduction-volume-logs-supabase.md`
+- `TASK115` Réduction du volume de logs Supabase — **COMPLÈTE ✅ 2026-12-12** — cause : Sentry Uptime Monitoring sur `/` toutes les 60 s, home en `force-dynamic` → 17 requêtes PostgREST par check (~24 500/jour, 84 % du quota Free). Sonde `/api/health` sans accès base, moniteur redirigé : −93 % mesuré sur 6 h 38 (trafic réel seul). Étapes cache transférées à TASK117. Voir `memory-bank/tasks/tasks-completed/TASK115-reduction-volume-logs-supabase.md`
 
-- `TASK114` Lint ESLint, E2E agenda, diagramme d'architecture — **COMPLÈTE ✅ 2026-12-11** — `react-hooks` scoppé aux fichiers JS/TS, skills vendored ignorés ; `ADM-AGENDA-005` corrigé (date J+30) ; diagramme Archify ajouté au README. Voir `memory-bank/tasks/TASK114-lint-e2e-agenda-architecture.md`
+- `TASK114` Lint ESLint, E2E agenda, diagramme d'architecture — **COMPLÈTE ✅ 2026-12-11** — `react-hooks` scoppé aux fichiers JS/TS, skills vendored ignorés ; `ADM-AGENDA-005` corrigé (date J+30) ; diagramme Archify ajouté au README. Voir `memory-bank/tasks/tasks-completed/TASK114-lint-e2e-agenda-architecture.md`
 
 - `TASK113` Nettoyage des avertissements React Compiler — **COMPLÈTE ✅ 2026-11-30** — `form.watch()` remplacé par `useWatch` (12 formulaires) ; `set-state-in-effect` corrigé partout via `useSyncedState`, props lues directement, `useMediaQuery` / `useSyncExternalStore` et resets pendant le rendu. Scripts `test:spectacles:crud` / `test:spectacles:dal` ajoutés. Guide CRUD v1.2 et `systemPatterns.md` à jour. Voir `memory-bank/tasks/TASK113-react-compiler-lint-cleanup.md`
 

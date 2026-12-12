@@ -11,7 +11,7 @@ Ce fichier synthétise l’état des tâches récentes. Les comptes rendus déta
 - **Statut :** terminé (2026-12-12).
 - **Fait :** cause trouvée (Sentry Uptime Monitoring sur `/` toutes les 60 s, home en `force-dynamic` → 17 requêtes PostgREST par check) ; sonde `/api/health` sans accès base ; moniteur redirigé. −93 % mesuré sur 6 h 38 (trafic réel seul).
 - **Suite :** cache des lectures publiques dans TASK117 ; quota 30 j à surveiller (< 0,3 Go).
-- **Détails :** [TASK115](tasks/TASK115-reduction-volume-logs-supabase.md)
+- **Détails :** [TASK115](tasks/tasks-completed/TASK115-reduction-volume-logs-supabase.md)
 
 ### TASK113 — Avertissements React Compiler
 

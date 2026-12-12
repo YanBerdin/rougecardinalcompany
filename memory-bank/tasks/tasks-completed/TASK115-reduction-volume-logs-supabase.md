@@ -69,7 +69,7 @@ Export Logs Explorer (source API Gateway / edge_logs), 1 000 lignes, 22h41 → 2
 ## Critères d'acceptation
 
 - [x] Source des visites toutes les minutes identifiée et documentée (Sentry Uptime Monitoring)
-- [ ] ~~Rendu de la home : moins de 12 requêtes PostgREST lorsque le cache est froid, 0 lorsqu'il est chaud~~ → transféré à [TASK117](TASK117-cache-lectures-publiques.md)
+- [ ] ~~Rendu de la home : moins de 12 requêtes PostgREST lorsque le cache est froid, 0 lorsqu'il est chaud~~ → transféré à [TASK117](../TASK117-cache-lectures-publiques.md)
 - [x] Modifier un toggle ou un contenu en admin met à jour le site public immédiatement (aucun cache ajouté, `force-dynamic` conservé : pas de régression possible ; le critère est repris dans TASK117)
 - [x] Volume API Gateway mesuré en baisse d'au moins 90 % (1 h après la bascule : 2 lignes, −99,8 % ; sur 6 h 38 le 2026-12-12 : ~75 lignes/h contre ~1 020/h, soit **−93 %**, trafic réel uniquement)
 - [x] Documentation mise à jour (`systemPatterns.md`, section Uptime Monitoring ; la section cache/toggles relève de TASK117)
@@ -128,7 +128,7 @@ Pour détecter la régularité : grouper par minute (`timestamp_trunc(timestamp,
 - Création de `app/api/health/route.ts` (sonde sans accès base), exclusion du matcher `proxy.ts`, test unitaire `__tests__/api/health.test.ts`. `pnpm type-check`, lint et test OK. Reste à faire : déployer, puis changer l'URL du moniteur Sentry Uptime.
 - Déploiement (`3ff84ae8`), `/api/health` vérifié en production (`200`, `{"status":"ok"}`, `no-store`). Moniteur Sentry redirigé vers `/api/health`.
 - Export API Gateway des 60 dernières minutes (`supabase_logs (1).csv`) : **2 lignes seulement**, `GET /auth/v1/health` et `GET /rest-admin/v1/ready` (user-agent `@supabase-infra/mgmt-api`, healthchecks internes à Supabase). Avant : ~1 020 lignes/h. Baisse de 99,8 % sur la première heure.
-- Région Supabase confirmée : **`eu-west-1` (Irlande)**. Les fonctions Vercel tournent en `iad1` (Washington) : chaque requête PostgREST traverse l'Atlantique (~70-80 ms d'aller-retour, ×17 sur la home). Piste : passer la région des fonctions Vercel en `dub1` (Dublin). Hors périmètre logs : traité dans [TASK116](TASK116-vercel-function-region-dub1.md).
+- Région Supabase confirmée : **`eu-west-1` (Irlande)**. Les fonctions Vercel tournent en `iad1` (Washington) : chaque requête PostgREST traverse l'Atlantique (~70-80 ms d'aller-retour, ×17 sur la home). Piste : passer la région des fonctions Vercel en `dub1` (Dublin). Hors périmètre logs : traité dans [TASK116](../TASK116-vercel-function-region-dub1.md).
 - Sentry plan Free : un seul moniteur d'uptime, donc pas de second moniteur sur `/` pour surveiller la base.
 - Création de TASK116 (région des fonctions Vercel en `dub1`, `vercel.json`).
 - Hors périmètre : `pnpm audit` (6 vulnérabilités transitives) corrigé par des `pnpm.overrides` (`ws`, `minimatch`, `cross-spawn`, `terser`) ; audit à 0, type-check et lint OK.
@@ -137,7 +137,7 @@ Pour détecter la régularité : grouper par minute (`timestamp_trunc(timestamp,
 
 - Export API Gateway `supabase_logs (2).csv` : l'export est plafonné à **500 lignes**, il couvre 14:56 → 21:34 UTC (6 h 38) et non 24 h. Soit ~75 lignes/h contre ~1 020/h avant le correctif : **−93 %**. Extrapolé : ~1 800 lignes/jour contre ~24 500.
 - Plus aucune cadence fixe : 22 rendus de la home sur la période, à des heures irrégulières (dont une rafale de 5 rendus à 16:27). Ce sont de vraies visites : user-agent `node` + `POST analytics_events` (5) + `auth/v1/token` (2).
-- Le résidu vient du trafic réel × 17 requêtes par rendu de la home. Le réduire passe par le cache des lectures publiques : transféré à [TASK117](TASK117-cache-lectures-publiques.md), avec deux anomalies relevées dans cet export :
+- Le résidu vient du trafic réel × 17 requêtes par rendu de la home. Le réduire passe par le cache des lectures publiques : transféré à [TASK117](../TASK117-cache-lectures-publiques.md), avec deux anomalies relevées dans cet export :
   - 3 × `406` sur `evenements?select=ticket_url&spectacle_id=eq.20` : `fetchSpectacleTicketUrl` (`lib/dal/spectacles.ts:130`) utilise `.single()` ; sans événement à venir, PostgREST renvoie `406` (`PGRST116`). L'erreur est déjà filtrée côté code, mais elle génère une ligne de log en `406`. `.maybeSingle()` renverrait `200`.
   - 1 × `401` sur un toggle `configurations_site` à 16:07:40, 3 s après un `auth/v1/token?grant_type=refresh_token` : un admin connecté avec un JWT expiré charge une page publique, la lecture publique part avec son jeton et échoue (fallback `enabled: true`). Un client anonyme sans cookies pour les lectures publiques supprime ce cas.
 - **Tâche close.** Le suivi du quota sur 30 jours (objectif < 0,3 Go) se fait passivement dans Supabase → Usage → Log Ingestion.

@@ -27,7 +27,7 @@ Ce fichier est un tableau de bord opérationnel. L’historique détaillé est c
 - **Correctif :** `app/api/health/route.ts` (`GET` → `{ status: "ok" }`, `HEAD` → 200, `no-store`, sans Supabase ni cookies), exclue du matcher `proxy.ts`. Test `__tests__/api/health.test.ts`.
 - **Suite :** [TASK117](./tasks/TASK117-cache-lectures-publiques.md) (planifiée) : client Supabase anonyme sans cookies, cache taggé des lectures publiques, toggles groupés, `display_toggle_home_team` absent de `pathMap`, bruit `401` / `406`.
 - **À noter :** la fonction s'exécute en `iad1` (middleware en `fra1`), rendu médian 1,5 s. Supabase est en `eu-west-1` (Irlande) : 17 allers-retours transatlantiques par rendu. Traité dans TASK116.
-- **Référence :** [TASK115](./tasks/TASK115-reduction-volume-logs-supabase.md)
+- **Référence :** [TASK115](./tasks/tasks-completed/TASK115-reduction-volume-logs-supabase.md)
 
 ### TASK114 — Lint ESLint, E2E agenda et diagramme d'architecture (2026-12-11)
 
