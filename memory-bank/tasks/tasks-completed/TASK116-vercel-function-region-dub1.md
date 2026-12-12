@@ -1,8 +1,8 @@
 # TASK116 - Région des fonctions Vercel alignée sur Supabase (`dub1`)
 
-**Status:** In Progress
+**Status:** Completed
 **Added:** 2026-12-11
-**Updated:** 2026-12-12
+**Updated:** 2026-12-13
 
 ## Original Request
 
@@ -35,11 +35,11 @@ Pendant TASK115, l'export des logs Vercel a montré que les fonctions s'exécute
 
 - [x] Les invocations `function` s'exécutent en `dub1` (`x-vercel-id: cdg1::dub1::…`)
 - [x] Durée médiane de rendu de `/` nettement inférieure à 1,5 s (à chaud : réponse complète en ~0,55 s mesurée depuis la France, réseau compris, contre 1,5 s de `durationMs` en `iad1` ; à froid : 2 à 3 s, voir journal du 2026-12-12)
-- [ ] Aucune régression fonctionnelle (site public, admin, Server Actions, envoi d'e-mails)
+- [x] Aucune régression fonctionnelle (site public, admin, Server Actions, envoi d'e-mails) : toggle modifié en admin, inscription newsletter envoyée, voir journal du 2026-12-13
 
 ## Progress Tracking
 
-**Overall Status:** In Progress - 90 %
+**Overall Status:** Completed - 100 %
 
 | ID | Description | Status | Updated | Notes |
 | --- | --- | --- | --- | --- |
@@ -47,6 +47,7 @@ Pendant TASK115, l'export des logs Vercel a montré que les fonctions s'exécute
 | 1.2 | Déployer sur `master` | Complete | 2026-12-11 | Merge `2f6055b1` |
 | 1.3 | Vérifier la région dans les logs Vercel | Complete | 2026-12-12 | `x-vercel-id` `cdg1::dub1::…` + logs Vercel `functionRegion:dub1` (44 invocations / 30 min) |
 | 1.4 | Mesurer la durée de rendu de `/` | Complete | 2026-12-12 | À chaud ~0,55 s (réponse complète) ; à froid 2-3 s (`durationMs`) |
+| 1.5 | Vérifier l'absence de régression (admin, Server Actions, e-mails) | Complete | 2026-12-13 | Toggle admin + newsletter OK |
 
 ## Progress Log
 
@@ -69,4 +70,17 @@ Pendant TASK115, l'export des logs Vercel a montré que les fonctions s'exécute
 - Ces chiffres ne sont pas comparables au 1,5 s mesuré en `iad1` : à l'époque, le moniteur Sentry appelait `/` toutes les minutes et gardait la fonction de la home **chaude en permanence**. Depuis TASK115, le moniteur vise `/api/health`, qui ne réchauffe pas la fonction de la home.
 - Mesure complémentaire (10 `GET /` successifs depuis la France, `time_total` réseau compris) : 1er appel 3,97 s (froid), puis **0,46 à 0,67 s** (médiane ~0,55 s). À chaud, la home est environ 3 fois plus rapide qu'en `iad1`.
 - Conséquence : avec un trafic faible, beaucoup de visiteurs tombent sur un démarrage à froid (2 à 4 s). Le cache des lectures publiques (TASK117) réduit ce coût, car une page en cache est servie sans exécuter la fonction.
-- Reste : tester une action admin et un envoi d'e-mail.
+
+### 2026-12-13
+
+- Tests manuels : modification d'un toggle dans l'admin, puis inscription à la newsletter. Export CSV Vercel `rougecardinalcompany-log-export-2026-12-12T22-56-54.csv` (22:55:43 → 22:56:23 UTC, 102 lignes) :
+  - Toutes les fonctions en `dub1`, toutes les réponses applicatives en `200` (sauf `/admin/settings`, voir plus bas).
+  - Pages admin rendues en 10 à 175 ms ; home rechargée après le toggle en **342 ms** (`durationMs`, à chaud) ; Server Action `POST /` en 130 ms.
+  - `POST /api/newsletter` en 1,65 s (aller-retour Resend inclus), log `[Email] Sent successfully` avec un identifiant Resend ; webhook `POST /api/webhooks/resend` reçu en `200` (68 ms).
+- **Tâche close.** Aucune régression liée au changement de région.
+- Constats hors périmètre, relevés dans le même export :
+  - Le webhook Resend a renvoyé `email.suppressed` pour l'adresse de test : Resend a accepté l'envoi puis l'a bloqué, car l'adresse est sur sa liste de suppression (rebond ou plainte antérieurs). L'e-mail de confirmation n'a donc pas été livré. L'événement est seulement loggé (`Unhandled: email.suppressed`) dans `app/api/webhooks/resend/route.ts`.
+    - **Contre-test (export `rougecardinalcompany-log-export-2026-12-12T23-03-51.csv`)** : inscription avec une nouvelle adresse à 23:02:26 UTC. `POST /api/newsletter` en 632 ms (`dub1`, `200`), `[Email] Sent successfully`, puis deux webhooks Resend en `200`, dont `email.sent` pour le même identifiant. Pas de `email.suppressed` : **la suppression ne concernait que la première adresse**, l'envoi de la newsletter fonctionne. Pour réutiliser cette adresse, la retirer dans Resend → Suppressions.
+  - `lib/email/actions.ts:46` et `:99` écrivent l'adresse e-mail du destinataire en clair dans les logs Vercel (`[Email] Sending to …`). Donnée personnelle dans les logs : à masquer, dans l'esprit de TASK110.
+  - Lien « Paramètres » de la barre latérale admin (`components/admin/AdminSidebar.tsx:156`) vers `/admin/settings`, page qui n'existe pas : `404`.
+  - Rafales de rendus lors de la navigation : toutes les pages de la barre latérale admin rendues deux fois en 1 s, et toutes les pages du menu public rendues deux fois à 22:56:06-08. Les durées de ces rendus (9 à 64 ms, contre 342 ms pour un vrai rendu de la home) suggèrent un prefetch partiel (layout seulement). À vérifier côté Supabase dans TASK117 (étape 5.2).

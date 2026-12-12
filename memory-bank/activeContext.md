@@ -1,6 +1,6 @@
 # Contexte actif
 
-**Dernière mise à jour :** 2026-12-12
+**Dernière mise à jour :** 2026-12-13
 
 Ce fichier est un tableau de bord opérationnel. L’historique détaillé est conservé dans [l’archive complète](archive/active-context/2026-08-20-before-compaction.md).
 
@@ -12,13 +12,13 @@ Ce fichier est un tableau de bord opérationnel. L’historique détaillé est c
 - **Correctif :** `pnpm.overrides` de `package.json` : `ws` ≥ 8.23.0, `minimatch` ≥ 11.0.10, `cross-spawn` ≥ 7.1.1, `terser` ≥ 5.51.3 (tous transitifs : `eslint`, `supabase-js`, `vite`).
 - **Vérifié :** `pnpm audit`, type-check, lint. Tests unitaires ok.
 
-### TASK116 — Région des fonctions Vercel (2026-12-11)
+### TASK116 — Région des fonctions Vercel (2026-12-11 → 2026-12-13)
 
-- **Statut :** en cours ; déployé (`2f6055b1`), région `dub1` confirmée (`x-vercel-id: cdg1::dub1::…`), TTFB home ~0,5 s à chaud. Pas de régression visible dans les logs Supabase du 2026-12-12.
+- **Statut :** terminé ; déployé (`2f6055b1`), région `dub1` confirmée (`x-vercel-id: cdg1::dub1::…`). Toggle admin et inscription newsletter testés sans régression.
 - **Cause :** fonctions en `iad1` (défaut Vercel), Supabase en `eu-west-1` : ~75 ms par requête PostgREST, ×17 sur la home.
-- **Mesure :** home ~0,55 s à chaud (contre 1,5 s en `iad1`), 2-4 s à froid : le moniteur Sentry ne réchauffe plus la fonction de `/`.
-- **Reste :** tester une action admin et un envoi d'e-mail.
-- **Référence :** [TASK116](./tasks/TASK116-vercel-function-region-dub1.md)
+- **Mesure :** home en 342 ms de `durationMs` à chaud (contre 1,5 s en `iad1`), 2-4 s à froid : le moniteur Sentry ne réchauffe plus la fonction de `/`.
+- **Constats hors périmètre :** première adresse de test sur la liste de suppression Resend (`email.suppressed`) ; contre-test avec une nouvelle adresse : `email.sent`, envoi OK ; adresse e-mail du destinataire loggée en clair (`lib/email/actions.ts:46`, `:99`) ; lien admin « Paramètres » vers `/admin/settings` en `404` (`components/admin/AdminSidebar.tsx:156`). Suivi dans [TASK118](./tasks/TASK118-logs-email-lien-admin-suppressed.md).
+- **Référence :** [TASK116](./tasks/tasks-completed/TASK116-vercel-function-region-dub1.md)
 
 ### TASK115 — Volume de logs Supabase (2026-12-11 → 2026-12-12)
 

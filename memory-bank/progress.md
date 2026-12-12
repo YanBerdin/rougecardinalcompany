@@ -1,10 +1,17 @@
 # Progression du projet
 
-**Dernière mise à jour :** 2026-12-12
+**Dernière mise à jour :** 2026-12-13
 
 Ce fichier synthétise l’état des tâches récentes. Les comptes rendus détaillés conservés avant compaction sont disponibles dans [l’archive complète](archive/progress/2026-08-20-before-compaction.md).
 
 ## Terminées récemment
+
+### TASK116 — Région des fonctions Vercel
+
+- **Statut :** terminé (2026-12-13).
+- **Fait :** `vercel.json` avec `"regions": ["dub1"]` (Supabase en `eu-west-1`). Home en 342 ms de `durationMs` à chaud (contre 1,5 s en `iad1`), 2-4 s à froid. Toggle admin et newsletter testés sans régression.
+- **Suite :** démarrages à froid → cache des lectures publiques (TASK117). Constats hors périmètre : première adresse de test sur la liste de suppression Resend (nouvelle adresse : envoi OK), e-mail du destinataire loggé en clair (`lib/email/actions.ts`), lien admin `/admin/settings` en `404`.
+- **Détails :** [TASK116](tasks/tasks-completed/TASK116-vercel-function-region-dub1.md)
 
 ### TASK115 — Volume de logs Supabase
 
@@ -42,13 +49,6 @@ Ce fichier synthétise l’état des tâches récentes. Les comptes rendus déta
 
 ## En cours
 
-### TASK116 — Région des fonctions Vercel
-
-- **Statut :** en cours (2026-12-12), 90 %. Home ~0,55 s à chaud, 2-4 s à froid.
-- **Fait :** `vercel.json` avec `"regions": ["dub1"]` déployé ; région `dub1` confirmée ; TTFB home ~0,5 s à chaud.
-- **Reste à faire :** test action admin + e-mail.
-- **Détails :** [TASK116](tasks/TASK116-vercel-function-region-dub1.md)
-
 ### TASK110 — Jetons de session dans les logs
 
 - **Statut :** en cours.
@@ -73,6 +73,7 @@ Ce fichier synthétise l’état des tâches récentes. Les comptes rendus déta
 ## Planifiées
 
 - **TASK117 :** cache des lectures publiques (client anonyme sans cookies, toggles groupés, retrait de `force-dynamic`), suite de TASK115.
+- **TASK118 :** masquer les adresses e-mail dans les logs, corriger le lien admin `/admin/settings` (`404`), traiter `email.suppressed` dans le webhook Resend (constats de TASK116).
 - **TASK109 :** garde-fou du dernier admin planifié ; libellés de rôles du formulaire d'invitation corrigés.
 - **TASK108 :** durcir les en-têtes HTTP, ajouter leur validation automatisée et supprimer obligatoirement `'unsafe-inline'` dans une phase CSP stricte différée.
 - **TASK105 :** créer le profil admin manquant en production.
