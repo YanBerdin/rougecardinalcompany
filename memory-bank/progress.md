@@ -44,9 +44,9 @@ Ce fichier synthétise l’état des tâches récentes. Les comptes rendus déta
 
 ### TASK116 — Région des fonctions Vercel
 
-- **Statut :** en cours (2026-12-12), 75 %.
+- **Statut :** en cours (2026-12-12), 90 %. Home ~0,55 s à chaud, 2-4 s à froid.
 - **Fait :** `vercel.json` avec `"regions": ["dub1"]` déployé ; région `dub1` confirmée ; TTFB home ~0,5 s à chaud.
-- **Reste à faire :** `durationMs` Vercel ; test action admin + e-mail.
+- **Reste à faire :** test action admin + e-mail.
 - **Détails :** [TASK116](tasks/TASK116-vercel-function-region-dub1.md)
 
 ### TASK110 — Jetons de session dans les logs

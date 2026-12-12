@@ -16,7 +16,8 @@ Ce fichier est un tableau de bord opérationnel. L’historique détaillé est c
 
 - **Statut :** en cours ; déployé (`2f6055b1`), région `dub1` confirmée (`x-vercel-id: cdg1::dub1::…`), TTFB home ~0,5 s à chaud. Pas de régression visible dans les logs Supabase du 2026-12-12.
 - **Cause :** fonctions en `iad1` (défaut Vercel), Supabase en `eu-west-1` : ~75 ms par requête PostgREST, ×17 sur la home.
-- **Reste :** relever `durationMs` dans les logs Vercel (référence 1,5 s en `iad1`) ; tester une action admin et un envoi d'e-mail.
+- **Mesure :** home ~0,55 s à chaud (contre 1,5 s en `iad1`), 2-4 s à froid : le moniteur Sentry ne réchauffe plus la fonction de `/`.
+- **Reste :** tester une action admin et un envoi d'e-mail.
 - **Référence :** [TASK116](./tasks/TASK116-vercel-function-region-dub1.md)
 
 ### TASK115 — Volume de logs Supabase (2026-12-11 → 2026-12-12)

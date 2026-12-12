@@ -19,6 +19,8 @@ Suite de [TASK115](tasks-completed/TASK115-reduction-volume-logs-supabase.md). L
 
 - **Hypothèse prefetch (à vérifier)** : logs Vercel du 2026-12-12 à 22:08:18 → 22:08:21, en 3 s, deux rendus de chacune des pages du menu (`/`, `/spectacles`, `/agenda`, `/compagnie`, `/presse`, `/contact`). Signature typique du prefetch des `<Link>` du header / footer (`components/layout/header.tsx`, `footer.tsx`, sans prop `prefetch`) sur des pages `force-dynamic` sans `loading.tsx` dans `(marketing)`. La rafale de 5 rendus de la home en 30 s dans les logs Supabase (16:27) va dans le même sens. Si confirmé, une seule visite déclenche plusieurs rendus complets, donc plusieurs fois 17 requêtes PostgREST.
 
+- **Démarrages à froid** (constat TASK116, 2026-12-12) : la home est rendue en ~0,55 s à chaud mais 2 à 4 s à froid. Le trafic étant faible, et le moniteur Sentry ne réchauffant plus la fonction de `/`, beaucoup de visites tombent à froid. Une page servie depuis le cache évite complètement l'exécution de la fonction : argument supplémentaire pour retirer `force-dynamic`.
+
 ## Thought Process
 
 - `cookies()` est interdit dans `unstable_cache` : il faut d'abord un **client Supabase anonyme sans cookies**, réservé aux lectures publiques et soumis à la RLS `anon`. Ne jamais l'utiliser pour des lectures admin ou des écritures.

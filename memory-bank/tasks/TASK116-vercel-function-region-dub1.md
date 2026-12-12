@@ -34,19 +34,19 @@ Pendant TASK115, l'export des logs Vercel a montré que les fonctions s'exécute
 ## Critères d'acceptation
 
 - [x] Les invocations `function` s'exécutent en `dub1` (`x-vercel-id: cdg1::dub1::…`)
-- [x] Durée médiane de rendu de `/` nettement inférieure à 1,5 s (TTFB mesuré côté client : 0,39 à 0,67 s à chaud, contre 1,5 s de `durationMs` en `iad1`. À confirmer avec `durationMs` dans les logs Vercel)
+- [x] Durée médiane de rendu de `/` nettement inférieure à 1,5 s (à chaud : réponse complète en ~0,55 s mesurée depuis la France, réseau compris, contre 1,5 s de `durationMs` en `iad1` ; à froid : 2 à 3 s, voir journal du 2026-12-12)
 - [ ] Aucune régression fonctionnelle (site public, admin, Server Actions, envoi d'e-mails)
 
 ## Progress Tracking
 
-**Overall Status:** In Progress - 75 %
+**Overall Status:** In Progress - 90 %
 
 | ID | Description | Status | Updated | Notes |
 | --- | --- | --- | --- | --- |
 | 1.1 | Ajouter `vercel.json` (`regions: ["dub1"]`) | Complete | 2026-12-11 | |
 | 1.2 | Déployer sur `master` | Complete | 2026-12-11 | Merge `2f6055b1` |
 | 1.3 | Vérifier la région dans les logs Vercel | Complete | 2026-12-12 | `x-vercel-id` `cdg1::dub1::…` + logs Vercel `functionRegion:dub1` (44 invocations / 30 min) |
-| 1.4 | Mesurer la durée de rendu de `/` | In Progress | 2026-12-12 | TTFB client 0,39-0,67 s à chaud ; `durationMs` absent de la copie JSONL, export CSV nécessaire |
+| 1.4 | Mesurer la durée de rendu de `/` | Complete | 2026-12-12 | À chaud ~0,55 s (réponse complète) ; à froid 2-3 s (`durationMs`) |
 
 ## Progress Log
 
@@ -65,3 +65,8 @@ Pendant TASK115, l'export des logs Vercel a montré que les fonctions s'exécute
 - Reste : relever `durationMs` dans les logs Vercel ; tester une action admin et l'envoi d'un e-mail.
 - Logs Vercel (copie JSONL du tableau de bord, filtre `functionRegion:dub1`, 21:40 → 22:10 UTC, déploiement `dpl_79QShfaQrBPDcCxT5T2KoADmeUuy`) : 44 invocations de fonctions, **toutes en `dub1`**. 30 × `GET /api/health` espacés d'exactement 60 s (moniteur Sentry, confirme aussi TASK115), 14 rendus de pages publiques (`/`, `/spectacles`, `/agenda`, `/compagnie`, `/presse`, `/contact`).
 - La copie JSONL ne contient ni `durationMs` ni `responseStatusCode` : pour mesurer la durée de rendu, utiliser l'export **CSV** des logs (comme `rougecardinalcompany-log-export-2026-12-11T18-28-28.csv`), filtré sur `requestPath:/`.
+- Export CSV Vercel (`rougecardinalcompany-log-export-2026-12-12T22-48-37.csv`, 22:24 → 22:38 UTC) : 5 invocations de fonctions, toutes en `dub1`, toutes en `200`. Trois `GET /` à **1,96 s, 2,52 s et 2,96 s** de `durationMs`, chacun sur une instance différente, à plusieurs minutes d'intervalle : ce sont des **démarrages à froid**. Un `POST /` (Server Action) en 135 ms sur une instance déjà chaude : les Server Actions fonctionnent.
+- Ces chiffres ne sont pas comparables au 1,5 s mesuré en `iad1` : à l'époque, le moniteur Sentry appelait `/` toutes les minutes et gardait la fonction de la home **chaude en permanence**. Depuis TASK115, le moniteur vise `/api/health`, qui ne réchauffe pas la fonction de la home.
+- Mesure complémentaire (10 `GET /` successifs depuis la France, `time_total` réseau compris) : 1er appel 3,97 s (froid), puis **0,46 à 0,67 s** (médiane ~0,55 s). À chaud, la home est environ 3 fois plus rapide qu'en `iad1`.
+- Conséquence : avec un trafic faible, beaucoup de visiteurs tombent sur un démarrage à froid (2 à 4 s). Le cache des lectures publiques (TASK117) réduit ce coût, car une page en cache est servie sans exécuter la fonction.
+- Reste : tester une action admin et un envoi d'e-mail.
