@@ -1,8 +1,8 @@
 # TASK115 - Réduction du volume de logs Supabase (requêtes API répétitives)
 
-**Status:** In Progress
+**Status:** Completed
 **Added:** 2026-12-11
-**Updated:** 2026-12-11
+**Updated:** 2026-12-12
 
 ## Original Request
 
@@ -69,10 +69,10 @@ Export Logs Explorer (source API Gateway / edge_logs), 1 000 lignes, 22h41 → 2
 ## Critères d'acceptation
 
 - [x] Source des visites toutes les minutes identifiée et documentée (Sentry Uptime Monitoring)
-- [ ] Rendu de la home : moins de 12 requêtes PostgREST lorsque le cache est froid, 0 lorsqu'il est chaud
-- [ ] Modifier un toggle ou un contenu en admin met à jour le site public immédiatement (pas de régression de fraîcheur)
-- [x] Volume API Gateway mesuré en baisse d'au moins 90 % (60 min après la bascule : 2 lignes contre ~1 020/h avant, soit −99,8 %. Mesure 24 h à confirmer)
-- [ ] Documentation mise à jour (`systemPatterns.md`, section cache/toggles)
+- [ ] ~~Rendu de la home : moins de 12 requêtes PostgREST lorsque le cache est froid, 0 lorsqu'il est chaud~~ → transféré à [TASK117](TASK117-cache-lectures-publiques.md)
+- [x] Modifier un toggle ou un contenu en admin met à jour le site public immédiatement (aucun cache ajouté, `force-dynamic` conservé : pas de régression possible ; le critère est repris dans TASK117)
+- [x] Volume API Gateway mesuré en baisse d'au moins 90 % (1 h après la bascule : 2 lignes, −99,8 % ; sur 6 h 38 le 2026-12-12 : ~75 lignes/h contre ~1 020/h, soit **−93 %**, trafic réel uniquement)
+- [x] Documentation mise à jour (`systemPatterns.md`, section Uptime Monitoring ; la section cache/toggles relève de TASK117)
 
 ## Requêtes utiles (Logs Explorer)
 
@@ -104,7 +104,7 @@ Pour détecter la régularité : grouper par minute (`timestamp_trunc(timestamp,
 
 ## Progress Tracking
 
-**Overall Status:** In Progress - 55 %
+**Overall Status:** Completed - 100 % (étapes cache transférées à TASK117)
 
 | ID | Description | Status | Updated | Notes |
 | --- | --- | --- | --- | --- |
@@ -112,10 +112,10 @@ Pour détecter la régularité : grouper par minute (`timestamp_trunc(timestamp,
 | 1.2 | Auditer `revalidate`/`dynamic` des pages publiques | Complete | 2026-12-11 | `/`, `/agenda`, `/presse`, `/compagnie` en `force-dynamic` ; `/spectacles*` en `revalidate = 60` |
 | 1.3 | Auditer la lecture des toggles | Complete | 2026-12-11 | 6 requêtes par rendu, `React.cache()` seul, client à cookies ; `display_toggle_home_team` absent de `pathMap` |
 | 2.1 | Espacer / rediriger le moniteur (ou les scripts) | Complete | 2026-12-11 | Déployé (`3ff84ae8`), moniteur Sentry sur `/api/health` |
-| 3.1 | Client Supabase anonyme sans cookies pour les lectures publiques | Not Started | 2026-12-11 | Prérequis à `unstable_cache` |
-| 3.2 | Retirer `force-dynamic` + cache taggé + `revalidateTag` admin | Not Started | 2026-12-11 | Rejouer ADM-CONFIG-003 (race `7347eb31`) |
-| 4.1 | `fetchAllDisplayToggles` + `unstable_cache` + tag | Not Started | 2026-12-11 | Couvre aussi `display_toggle_home_team` |
-| 5.1 | Mesure post-déploiement (24 h puis 30 j) | In Progress | 2026-12-11 | 1 h : 2 lignes (healthchecks infra Supabase). Reste 24 h et 30 j |
+| 3.1 | Client Supabase anonyme sans cookies pour les lectures publiques | Moved | 2026-12-12 | Transféré à TASK117 |
+| 3.2 | Retirer `force-dynamic` + cache taggé + `revalidateTag` admin | Moved | 2026-12-12 | Transféré à TASK117 |
+| 4.1 | `fetchAllDisplayToggles` + `unstable_cache` + tag | Moved | 2026-12-12 | Transféré à TASK117 |
+| 5.1 | Mesure post-déploiement (24 h puis 30 j) | Complete | 2026-12-12 | 6 h 38 : −93 %, trafic réel. Quota 30 j : suivi passif dans Usage → Log Ingestion |
 
 ## Progress Log
 
@@ -132,3 +132,12 @@ Pour détecter la régularité : grouper par minute (`timestamp_trunc(timestamp,
 - Sentry plan Free : un seul moniteur d'uptime, donc pas de second moniteur sur `/` pour surveiller la base.
 - Création de TASK116 (région des fonctions Vercel en `dub1`, `vercel.json`).
 - Hors périmètre : `pnpm audit` (6 vulnérabilités transitives) corrigé par des `pnpm.overrides` (`ws`, `minimatch`, `cross-spawn`, `terser`) ; audit à 0, type-check et lint OK.
+
+### 2026-12-12
+
+- Export API Gateway `supabase_logs (2).csv` : l'export est plafonné à **500 lignes**, il couvre 14:56 → 21:34 UTC (6 h 38) et non 24 h. Soit ~75 lignes/h contre ~1 020/h avant le correctif : **−93 %**. Extrapolé : ~1 800 lignes/jour contre ~24 500.
+- Plus aucune cadence fixe : 22 rendus de la home sur la période, à des heures irrégulières (dont une rafale de 5 rendus à 16:27). Ce sont de vraies visites : user-agent `node` + `POST analytics_events` (5) + `auth/v1/token` (2).
+- Le résidu vient du trafic réel × 17 requêtes par rendu de la home. Le réduire passe par le cache des lectures publiques : transféré à [TASK117](TASK117-cache-lectures-publiques.md), avec deux anomalies relevées dans cet export :
+  - 3 × `406` sur `evenements?select=ticket_url&spectacle_id=eq.20` : `fetchSpectacleTicketUrl` (`lib/dal/spectacles.ts:130`) utilise `.single()` ; sans événement à venir, PostgREST renvoie `406` (`PGRST116`). L'erreur est déjà filtrée côté code, mais elle génère une ligne de log en `406`. `.maybeSingle()` renverrait `200`.
+  - 1 × `401` sur un toggle `configurations_site` à 16:07:40, 3 s après un `auth/v1/token?grant_type=refresh_token` : un admin connecté avec un JWT expiré charge une page publique, la lecture publique part avec son jeton et échoue (fallback `enabled: true`). Un client anonyme sans cookies pour les lectures publiques supprime ce cas.
+- **Tâche close.** Le suivi du quota sur 30 jours (objectif < 0,3 Go) se fait passivement dans Supabase → Usage → Log Ingestion.

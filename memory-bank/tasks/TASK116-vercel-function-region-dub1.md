@@ -2,7 +2,7 @@
 
 **Status:** In Progress
 **Added:** 2026-12-11
-**Updated:** 2026-12-11
+**Updated:** 2026-12-12
 
 ## Original Request
 
@@ -58,3 +58,8 @@ Pendant TASK115, l'export des logs Vercel a montré que les fonctions s'exécute
 - Home : premier appel après déploiement 3,8 s (démarrage à froid), puis 5 appels à chaud avec un TTFB de 0,39 à 1,33 s (médiane 0,54 s). Avant, en `iad1` : 1,5 s de `durationMs` en médiane, et 5,5 s pour un appel client juste avant la bascule.
 - Le tableau de bord Vercel affiche « Function Region Override » : c'est attendu. `vercel.json` prend le pas sur le réglage du tableau de bord, qui reste ignoré tant que le fichier existe.
 - Reste : relever `durationMs` dans les logs Vercel, vérifier admin, Server Actions et envoi d'e-mails.
+
+### 2026-12-12
+
+- Export API Gateway Supabase du 2026-12-12 (14:56 → 21:34 UTC, après la bascule en `dub1`) : pas de signe de régression côté fonctions. `POST analytics_events` en `201` (Server Action `trackPageView`), `auth/v1/token` (refresh) en `200`, lectures publiques en `200`. Les `401` / `406` observés ne viennent pas de la région (voir TASK117).
+- Reste : relever `durationMs` dans les logs Vercel ; tester une action admin et l'envoi d'un e-mail.
