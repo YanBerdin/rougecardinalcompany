@@ -1,6 +1,6 @@
 # Contexte actif
 
-**Dernière mise à jour :** 2026-12-11
+**Dernière mise à jour :** 2026-12-13
 
 Ce fichier est un tableau de bord opérationnel. L’historique détaillé est conservé dans [l’archive complète](archive/active-context/2026-08-20-before-compaction.md).
 
@@ -12,22 +12,23 @@ Ce fichier est un tableau de bord opérationnel. L’historique détaillé est c
 - **Correctif :** `pnpm.overrides` de `package.json` : `ws` ≥ 8.23.0, `minimatch` ≥ 11.0.10, `cross-spawn` ≥ 7.1.1, `terser` ≥ 5.51.3 (tous transitifs : `eslint`, `supabase-js`, `vite`).
 - **Vérifié :** `pnpm audit`, type-check, lint. Tests unitaires ok.
 
-### TASK116 — Région des fonctions Vercel (2026-12-11)
+### TASK116 — Région des fonctions Vercel (2026-12-11 → 2026-12-13)
 
-- **Statut :** en cours ; `vercel.json` ajouté (`"regions": ["dub1"]`).
+- **Statut :** terminé ; déployé (`2f6055b1`), région `dub1` confirmée (`x-vercel-id: cdg1::dub1::…`). Toggle admin et inscription newsletter testés sans régression.
 - **Cause :** fonctions en `iad1` (défaut Vercel), Supabase en `eu-west-1` : ~75 ms par requête PostgREST, ×17 sur la home.
-- **Reste :** déployer, vérifier la colonne `region` des logs Vercel et la durée de rendu de `/` (référence 1,5 s en médiane).
-- **Référence :** [TASK116](./tasks/TASK116-vercel-function-region-dub1.md)
+- **Mesure :** home en 342 ms de `durationMs` à chaud (contre 1,5 s en `iad1`), 2-4 s à froid : le moniteur Sentry ne réchauffe plus la fonction de `/`.
+- **Constats hors périmètre :** première adresse de test sur la liste de suppression Resend (`email.suppressed`) ; contre-test avec une nouvelle adresse : `email.sent`, envoi OK ; adresse e-mail du destinataire loggée en clair (`lib/email/actions.ts:46`, `:99`) ; lien admin « Paramètres » vers `/admin/settings` en `404` (`components/admin/AdminSidebar.tsx:156`). Suivi dans [TASK118](./tasks/TASK118-logs-email-lien-admin-suppressed.md).
+- **Référence :** [TASK116](./tasks/tasks-completed/TASK116-vercel-function-region-dub1.md)
 
-### TASK115 — Volume de logs Supabase (2026-12-11)
+### TASK115 — Volume de logs Supabase (2026-12-11 → 2026-12-12)
 
-- **Statut :** en cours ; sonde `/api/health` déployée (`3ff84ae8`) et moniteur Sentry redirigé. Première heure : 2 lignes API Gateway contre ~1 020/h avant (−99,8 %).
+- **Statut :** terminé. Sonde `/api/health` déployée (`3ff84ae8`), moniteur Sentry redirigé. Mesure du 2026-12-12 sur 6 h 38 : ~75 lignes/h contre ~1 020/h (−93 %), trafic réel uniquement. Quota 30 j à suivre dans Usage → Log Ingestion (objectif < 0,3 Go).
 - **Constat :** 0,841 Go sur 1 Go de Log Ingestion (plan Free) en 30 jours. API Gateway : 17 GET `node` par minute, sans interruption, toujours à la seconde :18.
 - **Cause :** Sentry Uptime Monitoring (`SentryUptimeBot/1.0`) appelle `GET /` toutes les 60 s. La home est en `force-dynamic` (commit `7347eb31`), donc chaque check fait un rendu complet : 17 requêtes PostgREST, ~24 500 par jour. Sur 27 min, 28 checks contre 3 visites humaines.
 - **Correctif :** `app/api/health/route.ts` (`GET` → `{ status: "ok" }`, `HEAD` → 200, `no-store`, sans Supabase ni cookies), exclue du matcher `proxy.ts`. Test `__tests__/api/health.test.ts`.
-- **Reste :** confirmer la mesure sur 24 h. Ensuite, client Supabase anonyme sans cookies pour mettre en cache les lectures publiques, toggles groupés, `display_toggle_home_team` absent de `pathMap`.
+- **Suite :** [TASK117](./tasks/TASK117-cache-lectures-publiques.md) (planifiée) : client Supabase anonyme sans cookies, cache taggé des lectures publiques, toggles groupés, `display_toggle_home_team` absent de `pathMap`, bruit `401` / `406`.
 - **À noter :** la fonction s'exécute en `iad1` (middleware en `fra1`), rendu médian 1,5 s. Supabase est en `eu-west-1` (Irlande) : 17 allers-retours transatlantiques par rendu. Traité dans TASK116.
-- **Référence :** [TASK115](./tasks/TASK115-reduction-volume-logs-supabase.md)
+- **Référence :** [TASK115](./tasks/tasks-completed/TASK115-reduction-volume-logs-supabase.md)
 
 ### TASK114 — Lint ESLint, E2E agenda et diagramme d'architecture (2026-12-11)
 

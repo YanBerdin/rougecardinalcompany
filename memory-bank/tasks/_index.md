@@ -2,7 +2,11 @@
 
 ## Completed
 
-- `TASK114` Lint ESLint, E2E agenda, diagramme d'architecture — **COMPLÈTE ✅ 2026-12-11** — `react-hooks` scoppé aux fichiers JS/TS, skills vendored ignorés ; `ADM-AGENDA-005` corrigé (date J+30) ; diagramme Archify ajouté au README. Voir `memory-bank/tasks/TASK114-lint-e2e-agenda-architecture.md`
+- `TASK116` Région des fonctions Vercel alignée sur Supabase — **COMPLÈTE ✅ 2026-12-13** — fonctions en `iad1` (Washington) alors que Supabase est en `eu-west-1` (Irlande) : 17 allers-retours transatlantiques par rendu de la home. `vercel.json` (`"regions": ["dub1"]`) : home en ~0,34 s de `durationMs` à chaud (contre 1,5 s), 2-4 s à froid. Toggle admin et newsletter testés sans régression. Voir `memory-bank/tasks/tasks-completed/TASK116-vercel-function-region-dub1.md`
+
+- `TASK115` Réduction du volume de logs Supabase — **COMPLÈTE ✅ 2026-12-12** — cause : Sentry Uptime Monitoring sur `/` toutes les 60 s, home en `force-dynamic` → 17 requêtes PostgREST par check (~24 500/jour, 84 % du quota Free). Sonde `/api/health` sans accès base, moniteur redirigé : −93 % mesuré sur 6 h 38 (trafic réel seul). Étapes cache transférées à TASK117. Voir `memory-bank/tasks/tasks-completed/TASK115-reduction-volume-logs-supabase.md`
+
+- `TASK114` Lint ESLint, E2E agenda, diagramme d'architecture — **COMPLÈTE ✅ 2026-12-11** — `react-hooks` scoppé aux fichiers JS/TS, skills vendored ignorés ; `ADM-AGENDA-005` corrigé (date J+30) ; diagramme Archify ajouté au README. Voir `memory-bank/tasks/tasks-completed/TASK114-lint-e2e-agenda-architecture.md`
 
 - `TASK113` Nettoyage des avertissements React Compiler — **COMPLÈTE ✅ 2026-11-30** — `form.watch()` remplacé par `useWatch` (12 formulaires) ; `set-state-in-effect` corrigé partout via `useSyncedState`, props lues directement, `useMediaQuery` / `useSyncExternalStore` et resets pendant le rendu. Scripts `test:spectacles:crud` / `test:spectacles:dal` ajoutés. Guide CRUD v1.2 et `systemPatterns.md` à jour. Voir `memory-bank/tasks/TASK113-react-compiler-lint-cleanup.md`
 
@@ -33,9 +37,9 @@
 
 ## En Cours
 
-- `TASK116` Région des fonctions Vercel alignée sur Supabase — **EN COURS 🔄 2026-12-11** — fonctions en `iad1` (Washington) alors que Supabase est en `eu-west-1` (Irlande) : 17 allers-retours transatlantiques par rendu de la home (médiane 1,5 s). `vercel.json` (`"regions": ["dub1"]`) déployé, région `dub1` confirmée, TTFB de la home ~0,5 s à chaud. Reste : `durationMs` Vercel et vérification de non-régression. Voir `memory-bank/tasks/TASK116-vercel-function-region-dub1.md`
+- `TASK118` E-mails en clair dans les logs, lien admin `/admin/settings`, `email.suppressed` — **PLANIFIÉE 📋 2026-12-13** — constats de TASK116 : adresse du destinataire loggée en clair (`lib/email/actions.ts:46`, `:98`) et adresse personnelle en dur (`:95`) ; lien « Paramètres » de la barre latérale admin vers une page inexistante ; `email.suppressed` ignoré par le webhook Resend (abonné laissé actif). Voir `memory-bank/tasks/TASK118-logs-email-lien-admin-suppressed.md`
 
-- `TASK115` Réduction du volume de logs Supabase — **EN COURS 🔄 2026-12-11** — 84 % du quota Log Ingestion (plan Free) consommés par Sentry Uptime Monitoring : `GET /` toutes les 60 s sur une home en `force-dynamic`, soit 17 requêtes PostgREST par rendu (~24 500/jour). Sonde `/api/health` déployée et moniteur Sentry redirigé : −99,8 % sur la première heure. Reste : mesure 24 h, puis cache des lectures publiques (client anonyme sans cookies, toggles groupés). Voir `memory-bank/tasks/TASK115-reduction-volume-logs-supabase.md`
+- `TASK117` Cache des lectures publiques — **PLANIFIÉE 📋 2026-12-12** — suite de TASK115 : client Supabase anonyme sans cookies, toggles groupés en cache taggé, DAL publiques de la home en cache, retrait de `force-dynamic` (rejouer ADM-CONFIG-003), `display_toggle_home_team` absent de `pathMap`, bruit `401` / `406`. Voir `memory-bank/tasks/TASK117-cache-lectures-publiques.md`
 
 - `TASK110` Fuite des jetons de session dans les logs du middleware — **EN COURS 🔄 2026-10-28** — `supabase/middleware.ts` écrivait l'en-tête `cookie` complet (access + refresh tokens) dans les logs à chaque requête. Blocs de diagnostic commentés, nettoyage Sentry serveur + edge (`lib/sentry/scrub-sensitive.ts`), règle ESLint `no-console` (bloquante sur le code d'auth), checklist OWASP complétée. Reste : invalidation des sessions admin et vérifications dans les dashboards. Voir `memory-bank/tasks/TASK110-sessionTokensLeakInLogs.md`
 
