@@ -1,0 +1,9 @@
+name: "Rouge Cardinal CodeQL config"
+
+paths-ignore:
+  - .github/skills/**
+  - coverage/**
+  - playwright-report/**
+  - test-results/**
+  - graphify-out/**
+  - swark-output/**
