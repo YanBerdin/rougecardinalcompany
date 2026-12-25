@@ -1,10 +1,17 @@
 # Contexte actif
 
-**Dernière mise à jour :** 2026-12-13
+**Dernière mise à jour :** 2026-12-25
 
 Ce fichier est un tableau de bord opérationnel. L’historique détaillé est conservé dans [l’archive complète](archive/active-context/2026-08-20-before-compaction.md).
 
 ## Incident récent
+
+### Audit des dépendances (2026-12-25)
+
+- **Statut :** corrigé en local ; `pnpm audit` passe de 11 vulnérabilités (1 critique, 3 hautes, 7 modérées) à 0.
+- **Correctif :** `vite` ^8.4.6 (faille critique corrigée dès 8.3.7) ; overrides `es-toolkit` ≥ 1.53.1 (`recharts`), `postcss-selector-parser` ≥ 7.1.8, `semver` 6.3.2 / 7.8.6, `html-to-text>htmlparser2` 12.x (apporte `domutils` 4.x).
+- **À surveiller :** `htmlparser2` 12 est ESM uniquement et sort de la plage déclarée par `html-to-text` (rendu texte des e-mails). Retirer l'override quand `@react-email/render` embarquera `domutils` ≥ 4.1.0.
+- **Vérifié :** rendu HTML et texte des 3 templates identique avant/après, type-check, lint, 166 tests, build. `vitest.config.ts` : `import.meta.dirname` (avertissement Vite 8.4).
 
 ### Audit des dépendances (2026-12-11)
 
