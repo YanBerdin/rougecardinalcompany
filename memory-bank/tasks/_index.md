@@ -37,9 +37,11 @@
 
 ## En Cours
 
+- `TASK119` Paramètres objet pour les fonctions à plusieurs identifiants — **PLANIFIÉE 📋 2026-12-15** — audit branded types : 15 fonctions prennent plusieurs IDs positionnels de même type (inversion non détectée par TypeScript), dont `addSpectaclePhoto(spectacleId, mediaId, ordre)` (trois `number`) et les suppressions de photos (deux `string` non validées par Zod). Passage en paramètre objet plutôt qu'en branded types ; `addMediaItemTags` / `removeMediaItemTags` sans appelant. Voir `memory-bank/tasks/TASK119-parametres-objet-ids.md` et `doc/AUDIT-ID-PARAMETERS-2026-12-15.md`
+
 - `TASK118` E-mails en clair dans les logs, lien admin `/admin/settings`, `email.suppressed` — **PLANIFIÉE 📋 2026-12-13** — constats de TASK116 : adresse du destinataire loggée en clair (`lib/email/actions.ts:46`, `:98`) et adresse personnelle en dur (`:95`) ; lien « Paramètres » de la barre latérale admin vers une page inexistante ; `email.suppressed` ignoré par le webhook Resend (abonné laissé actif). Voir `memory-bank/tasks/TASK118-logs-email-lien-admin-suppressed.md`
 
-- `TASK117` Cache des lectures publiques — **PLANIFIÉE 📋 2026-12-12** — suite de TASK115 : client Supabase anonyme sans cookies, toggles groupés en cache taggé, DAL publiques de la home en cache, retrait de `force-dynamic` (rejouer ADM-CONFIG-003), `display_toggle_home_team` absent de `pathMap`, bruit `401` / `406`. Voir `memory-bank/tasks/TASK117-cache-lectures-publiques.md`
+- `TASK117` Cache des lectures publiques — **PLANIFIÉE 📋 2026-12-12 (mise à jour 2026-12-14)** — suite de TASK115 : client Supabase anonyme sans cookies (home **et footer**), toggles groupés en cache taggé, DAL publiques de la home en cache, retrait de `force-dynamic` (preuve par `prerender-manifest.json` : `revalidate` est ignoré tant que `cookies()` est appelé), invalidation de `/` manquante (spectacles, équipe, agenda, `display_toggle_home_team`), bruit `401` / `406`. Voir `memory-bank/tasks/TASK117-cache-lectures-publiques.md`
 
 - `TASK110` Fuite des jetons de session dans les logs du middleware — **EN COURS 🔄 2026-10-28** — `supabase/middleware.ts` écrivait l'en-tête `cookie` complet (access + refresh tokens) dans les logs à chaque requête. Blocs de diagnostic commentés, nettoyage Sentry serveur + edge (`lib/sentry/scrub-sensitive.ts`), règle ESLint `no-console` (bloquante sur le code d'auth), checklist OWASP complétée. Reste : invalidation des sessions admin et vérifications dans les dashboards. Voir `memory-bank/tasks/TASK110-sessionTokensLeakInLogs.md`
 
