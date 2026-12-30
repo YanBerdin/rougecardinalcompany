@@ -4,6 +4,20 @@ Ce dossier contient les migrations spécifiques (DML/DDL ponctuelles) exécutée
 
 ## 📋 Dernières Migrations
 
+### 2026-12-30 - FIX: tâche pg_cron `daily-data-retention-cleanup` en panne (ancienne API `extensions.http_*`)
+
+**Migration** : `20261230180000_fix_scheduled_cleanup_cron_job.sql`
+
+**Schéma déclaratif** : sans objet — `cron.job` vit dans le schéma `cron`, invisible pour `supabase db diff`. La migration versionne désormais la planification.
+
+**Contexte** : la purge automatique de rétention (RGPD) ne s'exécute plus. Sur le projet staging (`yvtrlvmbofklefxcxrzv`), `cron.job_run_details` montre un échec systématique chaque nuit à 02:00 UTC, et la dernière ligne de `data_retention_audit` date du 2026-03-17. Les durées de conservation annoncées au public ne sont donc pas appliquées. La production (`hjmwctzqljfszuwkaadd`) n'était pas accessible depuis l'outillage de la session d'audit : à vérifier avec la même requête.
+
+**Root cause** : la commande de la tâche appelle `extensions.http_post` / `extensions.http_header`, API de l'extension `http` — absente du projet (seuls `pg_cron` 1.6.4 et `pg_net` 0.19.5 sont installés). Erreur répétée : `function extensions.http_header(unknown, unknown) does not exist`.
+
+**Fix** : recréer la tâche avec `net.http_post` (pg_net), en passant les en-têtes dans un `jsonb`. **Rotation du `CRON_SECRET` obligatoire** : l'ancien token Bearer était en clair dans `cron.job.command` et fuyait dans `job_run_details.return_message`. La migration contient des placeholders `__PROJECT_REF__` et `__CRON_SECRET__` à substituer au moment de l'application (génération locale du secret, `supabase secrets set`, jamais de valeur réelle commitée). Procédure détaillée dans l'en-tête de la migration.
+
+**Statut** : ⏳ préparée, non appliquée. À substituer puis appliquer sur staging puis production, et à vérifier via `cron.job_run_details` (statut `succeeded` au prochain passage de 02:00 UTC).
+
 ### 2026-08-01 - FIX: restauration des GRANTs de base de `service_role` sur le schéma `public`
 
 **Migration** : `20260801134257_restore_service_role_baseline_grants.sql`
