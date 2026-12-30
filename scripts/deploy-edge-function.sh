@@ -101,14 +101,14 @@ generate_secret() {
         echo ""
         print_warning "IMPORTANT: Save this token securely! You'll need it for:"
         echo "  1. Supabase Dashboard > Edge Functions > Secrets"
-        echo "  2. The pg_cron job authorization header"
+        echo "  2. The Vault secret 'cron_secret' read by the pg_cron job"
         echo ""
 
         # Ask to set in Supabase
         read -p "Set this secret in Supabase now? (y/N): " -n 1 -r
         echo
         if [[ $REPLY =~ ^[Yy]$ ]]; then
-            echo "$CRON_SECRET" | supabase secrets set CRON_SECRET --project-ref "$PROJECT_REF"
+            supabase secrets set "CRON_SECRET=$CRON_SECRET" --project-ref "$PROJECT_REF"
             print_success "Secret set in Supabase"
         else
             print_info "Manual setup required:"
@@ -128,7 +128,8 @@ deploy_function() {
 
     print_info "Deploying $FUNCTION_NAME to project $PROJECT_REF..."
     
-    supabase functions deploy "$FUNCTION_NAME" --project-ref "$PROJECT_REF"
+    # CRON_SECRET is not a JWT: the gateway would reject it before the function runs.
+    supabase functions deploy "$FUNCTION_NAME" --no-verify-jwt --project-ref "$PROJECT_REF"
     
     print_success "Function deployed successfully!"
     echo ""
@@ -144,28 +145,12 @@ setup_cron() {
     print_header "4. Setup pg_cron Schedule"
 
     if [ "$1" == "--schedule-cron" ] || [ "$2" == "--schedule-cron" ]; then
-        print_warning "pg_cron setup requires manual SQL execution."
+        print_warning "The job is scheduled by migration 20261230180000; it reads its secrets from Vault."
         echo ""
         echo "Run this SQL in Supabase SQL Editor (Dashboard > SQL Editor):"
         echo ""
-        echo -e "${YELLOW}-- 1. Enable pg_cron extension (if not already enabled)${NC}"
-        echo "create extension if not exists pg_cron with schema extensions;"
-        echo ""
-        echo -e "${YELLOW}-- 2. Enable pg_net extension (for HTTP requests)${NC}"
-        echo "create extension if not exists pg_net with schema extensions;"
-        echo ""
-        echo -e "${YELLOW}-- 3. Schedule the cleanup job (daily at 2:00 AM UTC)${NC}"
-        echo "select cron.schedule("
-        echo "  'daily-data-retention-cleanup',"
-        echo "  '0 2 * * *',"
-        echo "  \$\$"
-        echo "  select net.http_post("
-        echo "    url := 'https://$PROJECT_REF.supabase.co/functions/v1/$FUNCTION_NAME',"
-        echo "    headers := '{\"Authorization\": \"Bearer <YOUR_CRON_SECRET>\", \"Content-Type\": \"application/json\"}'::jsonb,"
-        echo "    body := '{}'::jsonb"
-        echo "  ) as request_id;"
-        echo "  \$\$"
-        echo ");"
+        echo "select vault.create_secret('https://$PROJECT_REF.supabase.co', 'project_url');"
+        echo "select vault.create_secret('<YOUR_CRON_SECRET>', 'cron_secret');"
         echo ""
         print_warning "Replace <YOUR_CRON_SECRET> with the token you generated!"
     else
@@ -211,7 +196,7 @@ print_summary() {
     echo ""
     echo "Next steps:"
     echo "  1. Verify CRON_SECRET is set: supabase secrets list --project-ref $PROJECT_REF"
-    echo "  2. Set up pg_cron schedule in SQL Editor (see --schedule-cron output)"
+    echo "  2. Create the Vault secrets in SQL Editor (see --schedule-cron output), then apply migrations"
     echo "  3. Test with curl command above"
     echo "  4. Monitor logs: supabase functions logs $FUNCTION_NAME --project-ref $PROJECT_REF"
     echo ""
@@ -239,7 +224,7 @@ if [ "$1" == "--help" ] || [ "$1" == "-h" ]; then
     echo ""
     echo "Options:"
     echo "  --set-secret      Generate and optionally set CRON_SECRET in Supabase"
-    echo "  --schedule-cron   Show pg_cron setup instructions"
+    echo "  --schedule-cron   Show the Vault secrets required by the pg_cron job"
     echo "  -h, --help        Show this help message"
     echo ""
     echo "Examples:"

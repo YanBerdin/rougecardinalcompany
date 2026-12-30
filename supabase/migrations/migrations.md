@@ -8,15 +8,38 @@ Ce dossier contient les migrations spécifiques (DML/DDL ponctuelles) exécutée
 
 **Migration** : `20261230180000_fix_scheduled_cleanup_cron_job.sql`
 
-**Schéma déclaratif** : sans objet — `cron.job` vit dans le schéma `cron`, invisible pour `supabase db diff`. La migration versionne désormais la planification.
+**Schéma déclaratif** : `supabase/schemas/01_extensions.sql` pour `pg_cron`. La planification vit dans `cron.job`, invisible pour `supabase db diff` : la migration en est la source.
 
-**Contexte** : la purge automatique de rétention (RGPD) ne s'exécute plus. Sur le projet staging (`yvtrlvmbofklefxcxrzv`), `cron.job_run_details` montre un échec systématique chaque nuit à 02:00 UTC, et la dernière ligne de `data_retention_audit` date du 2026-03-17. Les durées de conservation annoncées au public ne sont donc pas appliquées. La production (`hjmwctzqljfszuwkaadd`) n'était pas accessible depuis l'outillage de la session d'audit : à vérifier avec la même requête.
+**Contexte** : la purge automatique de rétention (RGPD) ne s'exécute plus. Sur le projet staging (`yvtrlvmbofklefxcxrzv`), `cron.job_run_details` montre un échec systématique chaque nuit à 02:00 UTC, et la dernière ligne de `data_retention_audit` date du 2026-03-17. Les durées de conservation annoncées au public ne sont donc pas appliquées. En production (`hjmwctzqljfszuwkaadd`), aucune purge n'a jamais eu lieu : `pg_cron` n'y est pas installé et `scheduled-cleanup` n'y est pas déployée (vérifié le 2026-12-30).
 
 **Root cause** : la commande de la tâche appelle `extensions.http_post` / `extensions.http_header`, API de l'extension `http` — absente du projet (seuls `pg_cron` 1.6.4 et `pg_net` 0.19.5 sont installés). Erreur répétée : `function extensions.http_header(unknown, unknown) does not exist`.
 
-**Fix** : recréer la tâche avec `net.http_post` (pg_net), en passant les en-têtes dans un `jsonb`. **Rotation du `CRON_SECRET` obligatoire** : l'ancien token Bearer était en clair dans `cron.job.command` et fuyait dans `job_run_details.return_message`. La migration contient des placeholders `__PROJECT_REF__` et `__CRON_SECRET__` à substituer au moment de l'application (génération locale du secret, `supabase secrets set`, jamais de valeur réelle commitée). Procédure détaillée dans l'en-tête de la migration. La migration est protégée par un test d'existence de l'extension `pg_cron` : no-op sur le Supabase local de la CI (pg_cron absent, `relation cron.job does not exist`), comportement inchangé sur les projets distants.
+**Fix** : la migration active `pg_cron` et recrée la tâche avec `net.http_post` (pg_net). L'URL et le jeton sont lus dans Supabase Vault à chaque exécution : le fichier est identique pour tous les projets et ne contient aucun secret. Si un secret Vault manque, l'exécution échoue. En local, la tâche est planifiée mais échoue faute de secrets, sans autre effet.
 
-**Statut** : ⏳ préparée, non appliquée. À substituer puis appliquer sur staging puis production, et à vérifier via `cron.job_run_details` (statut `succeeded` au prochain passage de 02:00 UTC).
+**Rotation du `CRON_SECRET` obligatoire** : l'ancien jeton était en clair dans `cron.job.command` et `job_run_details`.
+
+**Procédure** (staging, puis production) :
+
+1. Générer le secret : `openssl rand -base64 36`.
+2. L'enregistrer pour la fonction : `supabase secrets set CRON_SECRET=<secret> --project-ref <ref>`.
+3. Déployer la fonction : `supabase functions deploy scheduled-cleanup --no-verify-jwt --project-ref <ref>`. Sans cette option, la passerelle refuse le jeton, qui n'est pas un JWT.
+4. Dans le SQL Editor, créer les secrets Vault :
+
+   ```sql
+   select vault.create_secret('https://<ref>.supabase.co', 'project_url');
+   select vault.create_secret('<secret>', 'cron_secret');
+   ```
+
+5. Appliquer la migration à la main, avant de fusionner dans `master` : `pnpm db:push` (staging) ou `SUPABASE_ENV=production pnpm db:push`. Lancer d'abord la commande avec `--dry-run` et vérifier le projet ciblé. La purge suivante supprimera réellement les données expirées.
+
+**Vérification** après 02:00 UTC. `succeeded` dans `cron.job_run_details` signifie seulement que la requête est partie ; contrôler aussi la réponse, conservée 6 h, et l'audit :
+
+```sql
+select status_code, error_msg, created from net._http_response order by created desc limit 3;
+select table_name, status, rows_deleted, executed_at from public.data_retention_audit order by executed_at desc limit 4;
+```
+
+**Statut** : ⏳ préparée, non appliquée.
 
 ### 2026-08-01 - FIX: restauration des GRANTs de base de `service_role` sur le schéma `public`
 

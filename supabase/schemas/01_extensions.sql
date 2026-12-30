@@ -8,6 +8,7 @@ create extension if not exists "pgcrypto" with schema extensions; -- Génératio
 create extension if not exists "unaccent" with schema extensions; -- Pour generate_slug()
 create extension if not exists "pg_trgm" with schema extensions;   -- Index trigram pour recherche fuzzy
 create extension if not exists "citext" with schema extensions;    -- Case-insensitive text pour emails
+create extension if not exists "pg_cron" with schema pg_catalog;   -- Purge RGPD quotidienne
 
 -- ============================================
 -- Rôle pour les vues admin
