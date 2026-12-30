@@ -30,7 +30,16 @@ Ce dossier contient les migrations spécifiques (DML/DDL ponctuelles) exécutée
    select vault.create_secret('<secret>', 'cron_secret');
    ```
 
-5. Appliquer la migration à la main, avant de fusionner dans `master` : `pnpm db:push` (staging) ou `SUPABASE_ENV=production pnpm db:push`. Lancer d'abord la commande avec `--dry-run` et vérifier le projet ciblé. La purge suivante supprimera réellement les données expirées.
+5. Appliquer la migration à la main, avant de fusionner dans `master`. Lancer d'abord la commande avec `--dry-run` et vérifier la ligne `Target: project <ref>`. La purge suivante supprimera réellement les données expirées.
+
+   ```bash
+   # staging
+   ./scripts/supabase-env.sh db push --remote=yvtrlvmbofklefxcxrzv
+   # production
+   SUPABASE_ENV=production ./scripts/supabase-env.sh db push --remote=hjmwctzqljfszuwkaadd
+   ```
+
+   Ne pas utiliser `SUPABASE_ENV=production pnpm db:push` : `--linked` vise le projet lié à la CLI, pas celui de `SUPABASE_ENV`.
 
 **Vérification** après 02:00 UTC. `succeeded` dans `cron.job_run_details` signifie seulement que la requête est partie ; contrôler aussi la réponse, conservée 6 h, et l'audit :
 
