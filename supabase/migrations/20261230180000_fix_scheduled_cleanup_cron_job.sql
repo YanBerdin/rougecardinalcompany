@@ -49,17 +49,25 @@
 -- Declarative counterpart: none (cron.job lives in the cron schema and is
 -- invisible to supabase db diff); this migration is the versioned source of
 -- the schedule.
+--
+-- Local environments: supabase start does not install pg_cron, so the cron
+-- schema is absent there. The whole block is therefore guarded by an
+-- pg_extension check and is a no-op when pg_cron is not installed (CI,
+-- local development). Remote projects keep the exact behavior below.
 -- =============================================================================
 
--- Recreate the job idempotently (no-op when the job does not exist yet).
-select cron.unschedule(jobid)
-from cron.job
-where jobname = 'daily-data-retention-cleanup';
+do $do$
+begin
+  if exists (select 1 from pg_extension where extname = 'pg_cron') then
+    -- Recreate the job idempotently (no-op when the job does not exist yet).
+    perform cron.unschedule(jobid)
+    from cron.job
+    where jobname = 'daily-data-retention-cleanup';
 
-select cron.schedule(
-  'daily-data-retention-cleanup',
-  '0 2 * * *',
-  $command$
+    perform cron.schedule(
+      'daily-data-retention-cleanup',
+      '0 2 * * *',
+      $command$
 select net.http_post(
   'https://__PROJECT_REF__.supabase.co/functions/v1/scheduled-cleanup',
   '{}'::jsonb,
@@ -71,4 +79,7 @@ select net.http_post(
   10000
 );
 $command$
-);
+    );
+  end if;
+end
+$do$;
