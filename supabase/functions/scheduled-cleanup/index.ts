@@ -2,7 +2,7 @@
 // Supabase Edge Function: Scheduled Data Retention Cleanup
 // =====================================================
 // Purpose: Automated daily cleanup of expired data (RGPD compliance)
-// Schedule: Daily at 2:00 AM UTC (configured in Supabase Dashboard)
+// Schedule: Daily at 2:00 AM UTC (pg_cron, migration 20261230180000)
 // Security: Protected by CRON_SECRET environment variable
 // =====================================================
 
@@ -289,19 +289,16 @@ Deno.serve(async (req: Request) => {
  * DEPLOYMENT INSTRUCTIONS
  * =====================================================
  * 
- * 1. Deploy function:
- *    pnpm dlx supabase functions deploy scheduled-cleanup
+ * Full procedure: supabase/migrations/migrations.md (2026-12-30)
  * 
- * 2. Set environment variable (Supabase Dashboard):
- *    - Go to: Edge Functions → scheduled-cleanup → Settings
- *    - Add secret: CRON_SECRET = <random-secure-token>
- *    - Generate with: openssl rand -base64 32
+ * 1. Set the function secret (generate with: openssl rand -base64 36):
+ *    pnpm dlx supabase secrets set CRON_SECRET=<secret> --project-ref <ref>
  * 
- * 3. Configure cron schedule (Supabase Dashboard):
- *    - Go to: Edge Functions → scheduled-cleanup → Cron Jobs
- *    - Schedule: "0 2 * * *" (daily at 2:00 AM UTC)
- *    - Method: POST
- *    - Headers: Authorization: Bearer ${CRON_SECRET}
+ * 2. Deploy function (CRON_SECRET is not a JWT):
+ *    pnpm dlx supabase functions deploy scheduled-cleanup --no-verify-jwt --project-ref <ref>
+ * 
+ * 3. Create the Vault secrets `project_url` and `cron_secret` (same value as
+ *    CRON_SECRET), then apply migration 20261230180000, which schedules the job.
  * 
  * 4. Test manually:
  *    curl -X POST https://YOUR_PROJECT.supabase.co/functions/v1/scheduled-cleanup \
