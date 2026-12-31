@@ -1,10 +1,19 @@
 # Contexte actif
 
-**Dernière mise à jour :** 2026-12-25
+**Dernière mise à jour :** 2026-12-31
 
 Ce fichier est un tableau de bord opérationnel. L’historique détaillé est conservé dans [l’archive complète](archive/active-context/2026-08-20-before-compaction.md).
 
 ## Incident récent
+
+### TASK120 — Purge automatique RGPD en panne (2026-12-30)
+
+- **Statut :** corrigé et testé en staging ; production à faire ; PR #38 en brouillon, CI verte.
+- **Cause :** en staging, la tâche `pg_cron` appelait l'extension `http`, non installée. En production, ni `pg_cron` ni la fonction `scheduled-cleanup` ne sont en place : aucune purge n'a jamais eu lieu.
+- **Correctif :** `net.http_post` (pg_net), URL et jeton lus dans Supabase Vault.
+- **Vérifié :** lancement manuel en staging, HTTP 200, 4 purges réussies, 6 257 statistiques expirées supprimées.
+- **Prochaine action :** contrôler le premier passage automatique en staging (entre 02:00 et 08:00 UTC), installer en production, puis fusionner la PR.
+- **Référence :** [TASK120](./tasks/TASK120-purge-automatique-pg-cron-vault.md)
 
 ### Audit des dépendances (2026-12-25)
 

@@ -428,6 +428,15 @@ export function captureWithContext(
 - Limite : la sonde ne détecte pas une panne Supabase. Le plan Free de Sentry n'autorise qu'un moniteur d'uptime ; une panne base reste visible via les erreurs DAL remontées à Sentry.
 - Règle : toute nouvelle sonde automatique (uptime, cron, CI) doit viser une route sans accès base, ou une page mise en cache.
 
+### Tâche planifiée pg_cron → Edge Function (Dec 2026, TASK120)
+
+- `pg_cron` déclenche la tâche, `net.http_post` (pg_net) appelle l'Edge Function. Ne pas utiliser `extensions.http_*`, dont l'extension n'est pas installée.
+- L'URL et le jeton sont lus dans Supabase Vault à chaque exécution (`project_url`, `cron_secret`), jamais écrits dans la migration ni dans `cron.job`.
+- Lire les secrets avec `select … into strict`, pour que l'exécution échoue si l'un d'eux manque.
+- `CRON_SECRET` existe à deux endroits, avec la même valeur : les secrets de la fonction et Vault. Il n'a rien à faire dans Vercel, GitHub ou `.env`.
+- Déployer la fonction avec `--no-verify-jwt` : elle contrôle elle-même le jeton.
+- `succeeded` dans `cron.job_run_details` ne prouve pas que la fonction a réussi. Contrôler `net._http_response` (conservé 6 h) et `data_retention_audit`.
+
 ### JSON Operator Safe Field Access Pattern (Jan 2026)
 
 **Pattern pour trigger functions génériques** supportant tables avec différentes colonnes de clé primaire (id, key, uuid).
