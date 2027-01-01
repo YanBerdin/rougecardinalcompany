@@ -1,7 +1,11 @@
 /**
- * Page de diagnostic de l'authentification serveur
+ * "debug-auth-before-admin"
+ * Page de diagnostic de l'authentification serveur 
  * Affiche l'état complet de l'auth et des accès RLS
  */
+//! ---------------- Warning -----------------//
+//! Delete before production
+/**
 import { createClient } from "@/supabase/server";
 import { cookies } from "next/headers";
 
@@ -40,9 +44,9 @@ export default async function DebugAuthPage() {
       <h1 className="text-3xl md:text-4xl font-bold mb-8">
         🔍 Diagnostic d&apos;Authentification Serveur
       </h1>
-
-      {/* Section Cookies */}
-      <section className="mb-8 p-6 bg-card rounded-lg border">
+*/
+{/* Section Cookies */ }
+/**      <section className="mb-8 p-6 bg-card rounded-lg border">
         <h2 className="text-2xl font-semibold mb-4">🍪 Cookies</h2>
         <div className="space-y-2">
           <p className="text-sm text-muted-foreground">
@@ -90,9 +94,9 @@ export default async function DebugAuthPage() {
           </details>
         </div>
       </section>
-
-      {/* Section Utilisateur */}
-      <section className="mb-8 p-6 bg-card rounded-lg border">
+*/
+{/* Section Utilisateur */ }
+/**      <section className="mb-8 p-6 bg-card rounded-lg border">
         <h2 className="text-2xl font-semibold mb-4">👤 Utilisateur</h2>
         {userError ? (
           <div className="text-destructive">
@@ -138,15 +142,16 @@ export default async function DebugAuthPage() {
           </p>
         )}
       </section>
+*/
 
-      {/* Section Tests d'accès */}
-      <section className="mb-8 p-6 bg-card rounded-lg border">
+{/* Section Tests d'accès */ }
+/**     <section className="mb-8 p-6 bg-card rounded-lg border">
         <h2 className="text-2xl font-semibold mb-4">
           🔐 Tests d&apos;Accès aux Tables
         </h2>
-
-        {/* Test home_hero_slides */}
-        <div className="mb-6">
+*/
+{/* Test home_hero_slides */ }
+/**        <div className="mb-6">
           <h3 className="font-semibold mb-2">Table: home_hero_slides</h3>
           <p className="text-xs text-muted-foreground mb-2">
             Policy: Accessible à anon/authenticated si active=true
@@ -174,9 +179,9 @@ export default async function DebugAuthPage() {
             </div>
           )}
         </div>
-
-        {/* Test profiles */}
-        <div className="mb-6">
+*/
+{/* Test profiles */ }
+/**        <div className="mb-6">
           <h3 className="font-semibold mb-2">Table: profiles</h3>
           <p className="text-xs text-muted-foreground mb-2">
             Policy: Requiert authentification
@@ -196,9 +201,9 @@ export default async function DebugAuthPage() {
             </div>
           )}
         </div>
-
-        {/* Test spectacles */}
-        <div>
+*/
+{/* Test spectacles */ }
+/**        <div>
           <h3 className="font-semibold mb-2">Table: spectacles</h3>
           <p className="text-xs text-muted-foreground mb-2">
             Policy: Public si actif, admin peut tout voir
@@ -219,9 +224,9 @@ export default async function DebugAuthPage() {
           )}
         </div>
       </section>
-
-      {/* Section Environnement */}
-      <section className="p-6 bg-card rounded-lg border">
+*/
+{/* Section Environnement */ }
+/**      <section className="p-6 bg-card rounded-lg border">
         <h2 className="text-2xl font-semibold mb-4">⚙️ Configuration</h2>
         <dl className="grid grid-cols-2 gap-2 text-sm">
           <dt className="font-semibold">Supabase URL:</dt>
@@ -239,3 +244,4 @@ export default async function DebugAuthPage() {
     </div>
   );
 }
+*/

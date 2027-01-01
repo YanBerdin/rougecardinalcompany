@@ -1,3 +1,4 @@
+/**
 import { redirect } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/supabase/server";
@@ -66,3 +67,4 @@ export default async function ProtectedPage() {
     </div>
   );
 }
+*/
