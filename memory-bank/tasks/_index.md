@@ -37,7 +37,9 @@
 
 ## En Cours
 
-- `TASK120` Rétablir la purge automatique RGPD (pg_cron, pg_net, Vault) — **EN COURS 🔄 2026-12-30** — la tâche planifiée échouait chaque nuit en staging (extension `http` absente) et n'a jamais existé en production. PR #38 : `net.http_post`, secrets lus dans Vault. Staging installé et testé (HTTP 200, 4 purges réussies). Reste : premier passage automatique, production, fusion. Voir `memory-bank/tasks/TASK120-purge-automatique-pg-cron-vault.md`
+- `TASK121` Nettoyage des routes de développement et durcissement de l'authentification — **EN COURS 🔄 2027-01-01** — priorité P0, corrigé en local, non déployé. Voir `memory-bank/tasks/TASK121-routes-diagnostic-redirection-confirm.md`
+
+- `TASK120` Rétablir la purge automatique RGPD (pg_cron, pg_net, Vault) — **EN COURS 🔄 2026-12-30** — la tâche planifiée échouait chaque nuit en staging (extension `http` absente) et n'a jamais existé en production. PR #38 : `net.http_post`, secrets lus dans Vault. Staging installé et validé, y compris le passage automatique du 2026-12-31. Reste : production, fusion. Voir `memory-bank/tasks/TASK120-purge-automatique-pg-cron-vault.md`
 
 - `TASK119` Paramètres objet pour les fonctions à plusieurs identifiants — **PLANIFIÉE 📋 2026-12-15** — audit branded types : 15 fonctions prennent plusieurs IDs positionnels de même type (inversion non détectée par TypeScript), dont `addSpectaclePhoto(spectacleId, mediaId, ordre)` (trois `number`) et les suppressions de photos (deux `string` non validées par Zod). Passage en paramètre objet plutôt qu'en branded types ; `addMediaItemTags` / `removeMediaItemTags` sans appelant. Voir `memory-bank/tasks/TASK119-parametres-objet-ids.md` et `doc/AUDIT-ID-PARAMETERS-2026-12-15.md`
 

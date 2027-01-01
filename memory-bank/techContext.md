@@ -243,7 +243,7 @@ Outils et commandes utiles:
 │   ├── database.types.ts # Supabase generated types
 │   └── email.d.ts       # Email types
 ├── scripts/              # Testing scripts
-│   ├── test-email-integration.ts
+│   ├── test-email-integration.ts  # désactivé
 │   ├── check-email-logs.ts
 │   └── test-webhooks.ts
 ├── supabase/            # Supabase project

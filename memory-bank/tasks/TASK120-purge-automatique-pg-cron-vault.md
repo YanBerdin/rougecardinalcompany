@@ -2,7 +2,7 @@
 
 **Status:** In Progress
 **Added:** 2026-12-30
-**Updated:** 2026-12-31
+**Updated:** 2027-01-01
 
 ## Original Request
 
@@ -24,7 +24,7 @@ Analyser la PR #38, qui corrige la tâche planifiée de purge RGPD, puis la rend
 
 ## Progress Tracking
 
-**Overall Status:** In Progress - 70%
+**Overall Status:** In Progress - 75%
 
 ### Subtasks
 
@@ -34,7 +34,7 @@ Analyser la PR #38, qui corrige la tâche planifiée de purge RGPD, puis la rend
 | 1.2 | Corriger `deploy-edge-function.sh`, `01_extensions.sql`, `migrations.md` | Complete | 2026-12-30 | Commits `d9adf9e8`, `6f29db87` |
 | 1.3 | Tester en local, sur des bases jetables | Complete | 2026-12-30 | 158 migrations rejouées, une seule tâche créée |
 | 1.4 | Installer et tester en staging | Complete | 2026-12-30 | Lancement manuel : HTTP 200, 4 purges réussies |
-| 1.5 | Contrôler le premier passage automatique en staging | Not Started | 2026-12-31 | Entre 02:00 et 08:00 UTC |
+| 1.5 | Contrôler le premier passage automatique en staging | Complete | 2026-12-31 | 02:00 UTC : HTTP 200, 4 purges réussies |
 | 1.6 | Installer en production | Not Started | 2026-12-31 | Procédure dans `supabase/migrations/migrations.md` |
 | 1.7 | Fusionner la PR #38 | Not Started | 2026-12-31 | Après 1.6 |
 
@@ -50,6 +50,13 @@ Analyser la PR #38, qui corrige la tâche planifiée de purge RGPD, puis la rend
 ### 2026-12-31
 
 - Session documentée dans le memory-bank et dans l'audit du 2026-12-29.
+- Premier passage automatique en staging réussi à 02:00 UTC (0 ligne à supprimer). `check_retention_health` ne signale plus que `data_retention_audit`.
+- `index.ts` : instructions de déploiement mises à jour (`2e121e51`). CI de la PR verte.
+
+### 2027-01-01
+
+- Production inchangée : `pg_cron` absent, migration non appliquée, fonction non déployée, 1 226 statistiques de plus de 90 jours.
+- Passage du 2027-01-01 en staging non contrôlé : accès refusé (403).
 
 ## Points à surveiller
 
