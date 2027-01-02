@@ -10,9 +10,9 @@ import {
   Image as ImageIcon,
   UserCog,
   Settings,
-  Search,
+  // Search,
   LayoutDashboard,
-  Bug,
+  // Bug,
   ToggleLeft,
   ScrollText,
   BarChart3,
@@ -33,7 +33,7 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-import { Input } from "@/components/ui/input";
+// import { Input } from "@/components/ui/input";
 import AdminAuthRow from "@/components/admin/AdminAuthRow";
 import { isRoleAtLeast } from "@/lib/auth/role-helpers";
 import type { AppRole } from "@/lib/auth/role-helpers";
@@ -157,12 +157,14 @@ const otherItems: SidebarItem[] = [
     icon: Settings,
     minRole: "admin",
   },
+  /* Désactivé avec la page /admin/debug-auth (TASK121)
   {
     title: "Debug Auth",
     href: "/admin/debug-auth",
     icon: Bug,
     minRole: "admin",
   },
+  */
   {
     title: "Retour au site publique",
     href: "/",
