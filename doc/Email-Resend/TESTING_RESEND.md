@@ -4,7 +4,7 @@ Ce guide explique comment vérifier que l'intégration Resend + Supabase Auth fo
 
 ## 📋 Tests Disponibles
 
-### 1. Test API Endpoint (Principal)
+### 1. Test API Endpoint (Principal) (désactivé)
 
 ```bash
 # Tester via l'API REST - RECOMMANDÉ
@@ -29,16 +29,16 @@ curl -X POST http://localhost:3000/api/test-email \
   }'
 ```
 
-### 2. Test Rapide (Script Node.js)
+### 2. Test Rapide (Script Node.js) (désactivés)
 
 ```bash
 # Test simple avec Node.js - FAIT LES APPELS API RÉELS
-pnpm run test:email
+# pnpm run test:email
 ```
 
 ```bash
 # Test simple avec Node.js - FAIT LES APPELS API RÉELS
-pnpm run test:email
+# pnpm run test:email
 ```
 
 **Résultat attendu :**

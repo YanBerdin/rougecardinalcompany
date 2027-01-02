@@ -31,6 +31,7 @@ Structure principale:
 
 | Date | Changement | Impact |
 | ------ | ------------ | -------- |
+| 2026-12-30 | Purge planifiée avec `pg_cron`, `pg_net` et Vault (TASK120, PR #38) | Installée en staging, à faire en production ; fonction déployée avec `--no-verify-jwt` |
 | 2026-10-25 | Correctif régression Zod 4.6 | `SpectacleDbSchema.search_vector` en `.optional()` (pages détail spectacle en 404 en production) ; `HeroSlideUpdateSchema` remplace `HeroSlideInputSchema.partial()` qui levait une exception |
 | 2026-11-27 | Audit : 10 avis modérés corrigés | Next.js et eslint-config-next 16.4.6, overrides `glob >=14.0.2` et `minimatch >=11.0.1` ; audit propre, 164 tests réussis ; MCP déplacé vers `.mcp.json` |
 | 2026-10-25 | Remédiation de 44 avis `pnpm audit` (4 critiques) | Next.js et eslint-config-next 16.4.3, `@sentry/nextjs` 10.76.2, Sharp 0.35.5, Zod 4.6.7, Vite 8.3.5, Vitest 4.1.12, overrides transitifs relevés ; audit propre, type-check et 159 tests unitaires réussis ; warning peer `@opentelemetry/api` 1.10.0 non bloquant |
@@ -75,6 +76,7 @@ Structure principale:
 Outils et commandes utiles:
 
 - Supabase CLI: `supabase db push`, `supabase link`
+- **Cible des migrations** : `--linked` vise le projet lié à la CLI (staging), même avec `SUPABASE_ENV=production`. Pour la production : `SUPABASE_ENV=production ./scripts/supabase-env.sh db push --remote=hjmwctzqljfszuwkaadd --dry-run`, vérifier la ligne `Target:`, puis relancer sans `--dry-run`
 - Scripts locaux: `supabase/scripts/*` pour audit et diagnostics
 - CI: GitHub Actions (workflows ajoutés pour audit, détection REVOKE, monitoring)
 - **Env validation**: `pnpm tsx scripts/test-env-validation.ts`
@@ -241,7 +243,7 @@ Outils et commandes utiles:
 │   ├── database.types.ts # Supabase generated types
 │   └── email.d.ts       # Email types
 ├── scripts/              # Testing scripts
-│   ├── test-email-integration.ts
+│   ├── test-email-integration.ts  # désactivé
 │   ├── check-email-logs.ts
 │   └── test-webhooks.ts
 ├── supabase/            # Supabase project

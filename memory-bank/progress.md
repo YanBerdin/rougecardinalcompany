@@ -1,6 +1,6 @@
 # Progression du projet
 
-**Dernière mise à jour :** 2026-12-13
+**Dernière mise à jour :** 2027-01-01
 
 Ce fichier synthétise l’état des tâches récentes. Les comptes rendus détaillés conservés avant compaction sont disponibles dans [l’archive complète](archive/progress/2026-08-20-before-compaction.md).
 
@@ -48,6 +48,19 @@ Ce fichier synthétise l’état des tâches récentes. Les comptes rendus déta
 - **Détails :** [TASK111](tasks/TASK111-incident-504-postgrest-pool.md)
 
 ## En cours
+
+### TASK121 — Nettoyage des routes de développement
+
+- **Statut :** en cours.
+- **Déjà fait :** routes désactivées en local, build et tests réussis.
+- **Reste à faire :** PR, déploiement, contrôle en production, second lot.
+
+### TASK120 — Purge automatique RGPD (pg_cron, Vault)
+
+- **Statut :** en cours (PR #38).
+- **Déjà fait :** migration réécrite avec Vault ; 158 migrations rejouées en local ; staging installé et validé, passage automatique du 2026-12-31 compris.
+- **Reste à faire :** installer en production, fusionner la PR.
+- **Détails :** [TASK120](tasks/TASK120-purge-automatique-pg-cron-vault.md)
 
 ### TASK110 — Jetons de session dans les logs
 

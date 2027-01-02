@@ -254,7 +254,7 @@ pnpm lint:all
 
 ```bash
 # Tester l'envoi d'emails (Resend)
-pnpm test:email
+# pnpm test:email (désactivé)
 
 # Vérifier les logs email
 pnpm test:logs

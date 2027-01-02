@@ -1,8 +1,9 @@
-"use client";
+//"use client";
 
-/* eslint-disable react-hooks/exhaustive-deps */
+/** eslint-disable react-hooks/exhaustive-deps */
 //! ---------------- Warning -----------------//
-//TODO: Delete before production
+//! Delete before production
+/**
 import { useState, useEffect } from "react";
 import { createClient } from "@/supabase/client";
 import Link from "next/link";
@@ -642,3 +643,4 @@ export default function TestConnectionPage() {
     </main>
   );
 }
+*/

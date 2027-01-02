@@ -62,6 +62,8 @@ Automatiser les règles de rétention pour les données sensibles/volumineuses (
 
 ## Déploiement Production (Pending)
 
+> **2026-12-30 :** procédure ci-dessous remplacée par celle de [TASK120](../TASK120-purge-automatique-pg-cron-vault.md). Edge Function production n'a jamais été déployée.
+
 ```bash
 # 1. Deploy Edge Function
 pnpm dlx supabase functions deploy scheduled-cleanup

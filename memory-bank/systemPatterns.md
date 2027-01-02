@@ -428,6 +428,21 @@ export function captureWithContext(
 - Limite : la sonde ne détecte pas une panne Supabase. Le plan Free de Sentry n'autorise qu'un moniteur d'uptime ; une panne base reste visible via les erreurs DAL remontées à Sentry.
 - Règle : toute nouvelle sonde automatique (uptime, cron, CI) doit viser une route sans accès base, ou une page mise en cache.
 
+### Désactiver une page en gardant son code (Jan 2027, TASK121)
+
+- Une `page.tsx` entièrement commentée fait échouer le build : elle n'exporte plus de composant.
+- La renommer en `page.disabled.tsx` : Next.js l'ignore et l'adresse répond 404.
+- Un `route.ts` entièrement commenté ne bloque pas le build et répond 405.
+
+### Tâche planifiée pg_cron → Edge Function (Dec 2026, TASK120)
+
+- `pg_cron` déclenche la tâche, `net.http_post` (pg_net) appelle l'Edge Function. Ne pas utiliser `extensions.http_*`, dont l'extension n'est pas installée.
+- L'URL et le jeton sont lus dans Supabase Vault à chaque exécution (`project_url`, `cron_secret`), jamais écrits dans la migration ni dans `cron.job`.
+- Lire les secrets avec `select … into strict`, pour que l'exécution échoue si l'un d'eux manque.
+- `CRON_SECRET` existe à deux endroits, avec la même valeur : les secrets de la fonction et Vault. Il n'a rien à faire dans Vercel, GitHub ou `.env`.
+- Déployer la fonction avec `--no-verify-jwt` : elle contrôle elle-même le jeton.
+- `succeeded` dans `cron.job_run_details` ne prouve pas que la fonction a réussi. Contrôler `net._http_response` (conservé 6 h) et `data_retention_audit`.
+
 ### JSON Operator Safe Field Access Pattern (Jan 2026)
 
 **Pattern pour trigger functions génériques** supportant tables avec différentes colonnes de clé primaire (id, key, uuid).
@@ -4505,14 +4520,14 @@ CREATE TABLE public.messages_contact (
 
 > **Scripts de test** (`scripts/`)
 
-- `test-email-integration.ts` : Test envoi emails via API
+- `test-email-integration.ts` : Test envoi emails via API (désactivé)
 - `check-email-logs.ts` : Vérification logs base de données
 - `test-webhooks.ts` : Test configuration webhooks Resend
 
 > **Commandes**
 
 ```bash
-pnpm run test:email     # Test emails
+# pnpm run test:email     # Test emails (supprimé)
 pnpm run test:logs      # Check DB logs
 pnpm run test:webhooks  # Test webhooks
 pnpm run test:resend    # Run all tests

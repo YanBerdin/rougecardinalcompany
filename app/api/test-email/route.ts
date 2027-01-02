@@ -1,4 +1,7 @@
-// app/api/test-email/route.ts //TODO: delete this test route in production
+// app/api/test-email/route.ts 
+//! ---------------- Warning -----------------//
+//! Delete this test route in production
+/** 
 import { NextRequest, NextResponse } from "next/server";
 import {
   sendNewsletterConfirmation,
@@ -71,3 +74,4 @@ export async function GET() {
     },
   });
 }
+*/

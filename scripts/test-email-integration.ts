@@ -1,6 +1,8 @@
 // scripts/test-email-integration.ts
 // Test email integration by calling the API endpoint
+//! Désactivé : la route /api/test-email est commentée.
 
+/*
 async function testEmailIntegration() {
   console.log("🧪 Testing Resend Email Integration...\n");
 
@@ -68,3 +70,4 @@ async function testEmailIntegration() {
 
 // Run the test
 testEmailIntegration();
+*/

@@ -37,6 +37,10 @@
 
 ## En Cours
 
+- `TASK121` Nettoyage des routes de développement et durcissement de l'authentification — **EN COURS 🔄 2027-01-01** — priorité P0, corrigé en local, non déployé. Voir `memory-bank/tasks/TASK121-routes-diagnostic-redirection-confirm.md`
+
+- `TASK120` Rétablir la purge automatique RGPD (pg_cron, pg_net, Vault) — **EN COURS 🔄 2026-12-30** — la tâche planifiée échouait chaque nuit en staging (extension `http` absente) et n'a jamais existé en production. PR #38 : `net.http_post`, secrets lus dans Vault. Staging installé et validé, y compris le passage automatique du 2026-12-31. Reste : production, fusion. Voir `memory-bank/tasks/TASK120-purge-automatique-pg-cron-vault.md`
+
 - `TASK119` Paramètres objet pour les fonctions à plusieurs identifiants — **PLANIFIÉE 📋 2026-12-15** — audit branded types : 15 fonctions prennent plusieurs IDs positionnels de même type (inversion non détectée par TypeScript), dont `addSpectaclePhoto(spectacleId, mediaId, ordre)` (trois `number`) et les suppressions de photos (deux `string` non validées par Zod). Passage en paramètre objet plutôt qu'en branded types ; `addMediaItemTags` / `removeMediaItemTags` sans appelant. Voir `memory-bank/tasks/TASK119-parametres-objet-ids.md` et `doc/AUDIT-ID-PARAMETERS-2026-12-15.md`
 
 - `TASK118` E-mails en clair dans les logs, lien admin `/admin/settings`, `email.suppressed` — **PLANIFIÉE 📋 2026-12-13** — constats de TASK116 : adresse du destinataire loggée en clair (`lib/email/actions.ts:46`, `:98`) et adresse personnelle en dur (`:95`) ; lien « Paramètres » de la barre latérale admin vers une page inexistante ; `email.suppressed` ignoré par le webhook Resend (abonné laissé actif). Voir `memory-bank/tasks/TASK118-logs-email-lien-admin-suppressed.md`
@@ -135,7 +139,7 @@
 - `TASK027` Company Content Management - ✅ Completed on 2026-01-25 (Edit company values, stats, presentation sections with admin interface)
 - `TASK028` Content Versioning UI - ✅ Completed on 2026-01-25 (View history, compare versions, restore content with versioning interface)
 - `TASK034` Performance Optimization - ✅ Completed on 2026-01-16 (All 8 phases implemented: removed artificial delays (5-8s gain), SELECT * → explicit columns (30-50% bandwidth), ISR on public pages (revalidate=60), partial index spectacles.slug (20% improvement), Presse streaming with Suspense (TTI improved), bundle analyzer installed, revalidateTag + unstable_cache (granular invalidation), React cache() wrapper on 21 DAL functions (request-scoped memoization); test-all-dal-functions.ts documentation script created)
-- `TASK035` Testing Suite - ✅ Completed on 2026-01-25 (Unit, integration and E2E tests for admin flows with comprehensive coverage)
+- `TASK035` Testing Suite - ✅ Completed (fiche clôturée le 2026-12-29) — réalisé via TASK078, TASK081→086 et TASK038 ; partiel : pas de tests dédiés DAL / Server Actions, API limitée à `/api/health`
 - `TASK041` Team CRUD Migration to Server Actions - Completed on 2025-12-02 (Migration inline form → pages dédiées /admin/team/new et /admin/team/\[id]/edit, suppression 3 API Routes obsolètes, refactoring react-hook-form + zodResolver, ajout optionalUrlSchema + sanitizePayload, 3 bugs corrigés, documentation architecture mise à jour)
 - `TASK042` Next.js 16 Migration - Completed on 2025-12-02 (Upgrade 15.4.5 → 16.0.6 via @next/codemod, middleware.ts → proxy.ts rename, 6 pages with dynamic='force-dynamic' for Supabase cookies, CVE-2025-57822 SSRF fixed, CVE-2025-64718 js-yaml fixed with pnpm override, 0 audit vulnerabilities, Turbopack default)
 - `TASK043` Hero Slides Clean Code Refactoring - Completed on 2025-12-06 (lib/constants/hero-slides.ts created, 4 hooks extracted to lib/hooks/, CtaFieldGroup DRY component, HeroSlideForm 232→117 lines, HeroSlideFormFields 237→127 lines, HeroSlidesView 315→241 lines, all files <300 lines, no magic numbers, blueprints updated to v5.2/v2.2)
