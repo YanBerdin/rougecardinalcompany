@@ -1,3 +1,5 @@
+//! Désactivée : aucun e-mail ni code n'utilise cette route (TASK121).
+/*
 import { createClient } from "@/supabase/server";
 import { type EmailOtpType } from "@supabase/supabase-js";
 import { redirect } from "next/navigation";
@@ -28,3 +30,4 @@ export async function GET(request: NextRequest) {
   // redirect the user to an error page with some instructions
   redirect(`/auth/error?error=No token hash or type`);
 }
+*/

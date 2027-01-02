@@ -17,7 +17,7 @@ const EDITOR_SIDEBAR_ITEMS = [
     'Retour au site publique',
 ] as const;
 
-/** Sidebar items visible only to admin role (11 additional items) */
+/** Sidebar items visible only to admin role (10 additional items) */
 const ADMIN_ONLY_SIDEBAR_ITEMS = [
     'Équipe',
     'Administrateurs',
@@ -29,7 +29,6 @@ const ADMIN_ONLY_SIDEBAR_ITEMS = [
     'Pied de page & Coordonnées',
     'Audit Logs',
     'Paramètres',
-    'Debug Auth',
 ] as const;
 
 const TOTAL_ADMIN_SIDEBAR_ITEMS = EDITOR_SIDEBAR_ITEMS.length + ADMIN_ONLY_SIDEBAR_ITEMS.length;
@@ -155,7 +154,7 @@ test.describe('Parcours Admin — Permissions', () => {
     });
 
     // ROLE-E2E-012: Admin sidebar shows every item
-    test('ROLE-E2E-012 — Admin sidebar complète (19 items)', async ({ adminPage: page }) => {
+    test('ROLE-E2E-012 — Admin sidebar complète (18 items)', async ({ adminPage: page }) => {
         // 1. Navigate to admin dashboard
         await page.goto('/admin');
         await expect(page).toHaveURL(/\/admin/);
