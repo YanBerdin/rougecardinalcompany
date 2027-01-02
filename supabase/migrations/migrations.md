@@ -4,6 +4,14 @@ Ce dossier contient les migrations spécifiques (DML/DDL ponctuelles) exécutée
 
 ## 📋 Dernières Migrations
 
+### 2027-01-02 - FIX: droit d'exécution des fonctions de purge pour `service_role`
+
+**Migration** : `20270102011500_grant_cleanup_functions_to_service_role.sql`
+
+**Contexte** : première purge en production en échec (HTTP 500, quatre tables `failed`, aucune suppression). `service_role` n'avait pas `execute` sur les fonctions `cleanup_*` (`42501`), alors que le staging l'avait. `supabase db diff` ne capture pas les GRANTs.
+
+**Statut** : ✅ appliquée en production et en staging ; purge en production réussie (1 226 statistiques supprimées).
+
 ### 2026-12-30 - FIX: tâche pg_cron `daily-data-retention-cleanup` en panne (ancienne API `extensions.http_*`)
 
 **Migration** : `20261230180000_fix_scheduled_cleanup_cron_job.sql`
@@ -48,7 +56,7 @@ select status_code, error_msg, created from net._http_response order by created 
 select table_name, status, rows_deleted, executed_at from public.data_retention_audit order by executed_at desc limit 4;
 ```
 
-**Statut** : ⏳ préparée, non appliquée.
+**Statut** : ✅ appliquée en staging (2026-12-30) et en production (2027-01-02).
 
 ### 2026-08-01 - FIX: restauration des GRANTs de base de `service_role` sur le schéma `public`
 

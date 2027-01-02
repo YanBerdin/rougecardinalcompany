@@ -49,7 +49,7 @@ end;
 $$;
 
 -- Grant execute to authenticated (for manual cleanup via admin UI)
-grant execute on function public.cleanup_expired_audit_logs() to authenticated;
+grant execute on function public.cleanup_expired_audit_logs() to service_role;
 
 comment on function public.cleanup_expired_audit_logs() is 
 'Purge audit logs older than 90 days. Returns count of deleted rows. SECURITY DEFINER: bypasses RLS for cleanup.';
