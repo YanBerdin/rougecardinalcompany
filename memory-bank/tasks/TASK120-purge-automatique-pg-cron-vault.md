@@ -1,8 +1,8 @@
 # TASK120 - Rétablir la purge automatique (pg_cron, pg_net, Vault)
 
-**Status:** In Progress
+**Status:** Completed
 **Added:** 2026-12-30
-**Updated:** 2027-01-01
+**Updated:** 2027-01-02
 
 ## Original Request
 
@@ -24,7 +24,7 @@ Analyser la PR #38, qui corrige la tâche planifiée de purge RGPD, puis la rend
 
 ## Progress Tracking
 
-**Overall Status:** In Progress - 75%
+**Overall Status:** Completed - 100%
 
 ### Subtasks
 
@@ -35,8 +35,9 @@ Analyser la PR #38, qui corrige la tâche planifiée de purge RGPD, puis la rend
 | 1.3 | Tester en local, sur des bases jetables | Complete | 2026-12-30 | 158 migrations rejouées, une seule tâche créée |
 | 1.4 | Installer et tester en staging | Complete | 2026-12-30 | Lancement manuel : HTTP 200, 4 purges réussies |
 | 1.5 | Contrôler le premier passage automatique en staging | Complete | 2026-12-31 | 02:00 UTC : HTTP 200, 4 purges réussies |
-| 1.6 | Installer en production | Not Started | 2026-12-31 | Procédure dans `supabase/migrations/migrations.md` |
-| 1.7 | Fusionner la PR #38 | Not Started | 2026-12-31 | Après 1.6 |
+| 1.6 | Installer en production | Complete | 2027-01-02 | Lancement manuel : HTTP 200, 1 226 statistiques supprimées |
+| 1.7 | Fusionner la PR #38 | Complete | 2027-01-02 | `b03de175` |
+| 1.8 | Contrôler le premier passage automatique en production | Complete | 2027-01-02 | 02:00 UTC : HTTP 200, 4 purges réussies |
 
 ## Progress Log
 
@@ -57,6 +58,14 @@ Analyser la PR #38, qui corrige la tâche planifiée de purge RGPD, puis la rend
 
 - Production inchangée : `pg_cron` absent, migration non appliquée, fonction non déployée, 1 226 statistiques de plus de 90 jours.
 - Passage du 2027-01-01 en staging non contrôlé : accès refusé (403).
+
+### 2027-01-02
+
+- Passage du 2027-01-01 en staging contrôlé : réussi.
+- Production installée avec l'accord du propriétaire : secret, fonction, Vault, migration `20261230180000`.
+- Premier lancement en échec (`42501`) : `service_role` n'avait pas `execute` sur les fonctions `cleanup_*`. Corrigé par `20270102011500`, appliquée aux deux bases (`a4ae88ba`).
+- Second lancement réussi : 1 226 statistiques supprimées, 905 conservées.
+- Export préalable dans `~/exports-rgpd/` : données expirées, à supprimer après vérification.
 
 ## Points à surveiller
 
